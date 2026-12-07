@@ -4,9 +4,9 @@
 
 Full Size of participant data:  {1: 1290, 2: 1017}
 Full Size of across-wave data:  1017
-{1: 1265, 2: 1000}
 Full Size of participant data after removal:  {1: 1265, 2: 1000}
 Full Size of across-wave data after removal:  986
+{1: 1265, 2: 1000}
 ###########################
 # Demographics 
 ###########################
@@ -143,14 +143,14 @@ test-retest reliability
 4         regulate_internet  0.722444  0.722482
 5              east_germans  0.744961  0.745004
 test-retest reliability voter opinions
-| q                        |   mean ICC |   Max |   Min |
-|:-------------------------|-----------:|------:|------:|
-| climate_concern          |      0.578 | 0.655 | 0.529 |
-| east_germans             |      0.488 | 0.566 | 0.41  |
-| econ_inequality          |      0.57  | 0.593 | 0.526 |
-| gay_marriage             |      0.589 | 0.654 | 0.525 |
-| regulate_internet        |      0.429 | 0.51  | 0.353 |
-| rights_indep_integration |      0.521 | 0.608 | 0.458 |
+| q                        |   mean corr |   mean ICC |   Max |   Min |
+|:-------------------------|------------:|-----------:|------:|------:|
+| climate_concern          |       0.578 |      0.578 | 0.655 | 0.529 |
+| east_germans             |       0.488 |      0.488 | 0.566 | 0.41  |
+| econ_inequality          |       0.57  |      0.57  | 0.593 | 0.526 |
+| gay_marriage             |       0.589 |      0.589 | 0.654 | 0.525 |
+| regulate_internet        |       0.429 |      0.429 | 0.51  | 0.353 |
+| rights_indep_integration |       0.521 |      0.521 | 0.608 | 0.458 |
 ###########################
 # Example Maps 
 ###########################

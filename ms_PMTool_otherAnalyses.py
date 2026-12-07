@@ -49,9 +49,9 @@ df_p = df_p.copy()
 print(PRINTHEAD +"# Data Size\n" + PRINTHEAD)
 print("Full Size of participant data: ", df_praw.wave.value_counts().to_dict())
 print("Full Size of across-wave data: ", len(df_praw["id"].value_counts().reset_index().query("count==2")["id"].tolist()))
-print((df_p.groupby("wave")["id"].count()).to_dict())
 print("Full Size of participant data after removal: ", df_p.wave.value_counts().to_dict())
 print("Full Size of across-wave data after removal: ", len(inds_bothwaves))
+print((df_p.groupby("wave")["id"].count()).to_dict())
 
 
 #%%
@@ -217,6 +217,7 @@ icc = pg.intraclass_corr(
             nan_policy="omit"
         )
 print("ICC left-right:", icc.loc[icc.Type=="ICC(A,1)"].to_dict())
+print(f"corr left-right: {df_p.pivot_table(index="id", columns="wave", values="lr").corr().iloc[0,1]:.2f}")
 
 #%%
 lr_label_df  = df_p.pivot_table(index="id", columns="wave", values="lr_label", aggfunc="first").dropna()
@@ -425,7 +426,7 @@ for p in partiesVars:
         corr = df_p.pivot_table(columns="wave", index="id", values=col).corr().iloc[0,1]
         res.append([q, p, corr, icc.loc[icc.Type=="ICC(A,1)", "ICC"].values[0], icc.loc[icc.Type=="ICC(A,1)", "CI95"].values[0]])
 testretest = pd.DataFrame(res, columns=["q", "voter", "corr", "ICC(A,1)", "ICC CI95"]).sort_values("ICC(A,1)")
-testretestagg = pd.DataFrame({'mean ICC': testretest.groupby("q")["ICC(A,1)"].mean(), 'Max': testretest.groupby("q")["ICC(A,1)"].max(),'Min':testretest.groupby("q")["ICC(A,1)"].min()})
+testretestagg = pd.DataFrame({'mean corr': testretest.groupby("q")["corr"].mean(), 'mean ICC': testretest.groupby("q")["ICC(A,1)"].mean(), 'Max': testretest.groupby("q")["ICC(A,1)"].max(),'Min':testretest.groupby("q")["ICC(A,1)"].min()})
 print(testretestagg.round(3).to_markdown())
 
 

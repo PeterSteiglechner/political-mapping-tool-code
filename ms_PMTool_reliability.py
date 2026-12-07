@@ -118,13 +118,13 @@ d_between["target"] = (d_between["id"].astype(str) + "_"
 # ---------------------
 print(PRINTHEAD +"# Test Retest Pooled/PerPair \n" + PRINTHEAD)
 
-for label, d in [("self-to-voter", d_self),
-                 ("between-voter", d_between),
+for label, d in [("self-voter", d_self),
+                 ("voter-voter", d_between),
                  ("all pairs including voters", dists)]:
     print(f"test-retest r, {label}: {pearson_r(d):.2f}")
 
-print(f"ICC(A,1) self-to-voter:  {icc_a1(wide_to_long(d_self, 'target'), 'target'):.2f}")
-print(f"ICC(A,1) between-voter: {icc_a1(wide_to_long(d_between, 'target'), 'target'):.2f}")
+print(f"ICC(A,1) self-voter:  {icc_a1(wide_to_long(d_self, 'target'), 'target'):.2f}")
+print(f"ICC(A,1) voter-voter: {icc_a1(wide_to_long(d_between, 'target'), 'target'):.2f}")
 
 
 # %% 
@@ -141,8 +141,8 @@ def per_pair_reliability(d, group_cols):
 
 rel_self = per_pair_reliability(d_self, ["dot2"])
 rel_between = per_pair_reliability(d_between, ["dot1", "dot2"])
-print("\nself-to-voter, per party\n", rel_self.round(2).to_markdown(index=False))
-print("\nbetween-voter, per party pair\n", rel_between.round(2).to_markdown(index=False))
+print("\nself-voter, per party\n", rel_self.round(2).to_markdown(index=False))
+print("\nvoter-voter, per party pair\n", rel_between.round(2).to_markdown(index=False))
 
 # %% Figure: test-retest hexbin
 
@@ -150,7 +150,7 @@ fig, axs = plt.subplots(1, 2, figsize=(13 / 2.54, 6 / 2.54), sharex=True, sharey
 lim = dists[["wave 1", "wave 2"]].max().max()
 
 for ax, d, title, grid, letter in zip(
-        axs, [d_self, d_between], ["self-to-voter", "between-voter"],
+        axs, [d_self, d_between], ["self-voter", "voter-voter"],
         [20, 30], string.ascii_uppercase):
     hb = ax.hexbin(d["wave 1"], d["wave 2"], gridsize=grid,
                    cmap="Greys", mincnt=1, vmax=100)
@@ -236,7 +236,7 @@ groups = {f"<={EARLY_LATE_CUTOFF_DAYS}d": delay_days.index[delay_days <= EARLY_L
 for name, ids in groups.items():
     print(f"delay {name} (n={len(ids)}): "
           f"r self-voter = {pearson_r(d_self[d_self.id.isin(ids)]):.2f}, "
-          f"r between-voter = {pearson_r(d_between[d_between.id.isin(ids)]):.2f}")
+          f"r voter-voter = {pearson_r(d_between[d_between.id.isin(ids)]):.2f}")
 
 
 #%%
@@ -377,8 +377,8 @@ for w in [1]:
     ax.legend()
     ax.plot([0.2,0.5], [0.2,0.5], "--", color='grey', zorder=1)
     ax.set_aspect("equal")
-    ax.set_xlabel("between-voter distance of group $x$")
-    ax.set_ylabel("between-voter distance of group $y$")
+    ax.set_xlabel("voter-voter distance of group $x$")
+    ax.set_ylabel("voter-voter distance of group $y$")
     g1, g2 = ('left', 'right')
     p1,p2 = ("SPD", "FDP")
     x, y = (Ds[g1][(p1, p2)], Ds[g2][(p1,p2)])
@@ -411,8 +411,8 @@ for w in [1]:
     ax.legend(fontsize=tinyfs, frameon=False, ncol=2, loc="upper left")
     ax.plot([0.2,0.5], [0.2,0.5], "--", color='grey', zorder=1)
     ax.set_aspect("equal")
-    ax.set_xlabel("between-voter distance in map of group $x$")
-    ax.set_ylabel("between-voter distance in map of group $y$")
+    ax.set_xlabel("voter-voter distance in map of group $x$")
+    ax.set_ylabel("voter-voter distance in map of group $y$")
     g1, g2 = ("SPD", 'AfD')
     p1,p2 = ("SPD", "CDU/CSU")
     x, y = (Ds[g1][(p1, p2)], Ds[g2][(p1,p2)])

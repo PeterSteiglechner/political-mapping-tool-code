@@ -6,13 +6,13 @@
 # Test Retest Pooled/PerPair 
 ###########################
 
-test-retest r, self-to-voter: 0.62
-test-retest r, between-voter: 0.40
+test-retest r, self-voter: 0.62
+test-retest r, voter-voter: 0.40
 test-retest r, all pairs including voters: 0.46
-ICC(A,1) self-to-voter:  0.62
-ICC(A,1) between-voter: 0.40
+ICC(A,1) self-voter:  0.62
+ICC(A,1) voter-voter: 0.40
 
-self-to-voter, per party
+self-voter, per party
  | dot2       |   n |    r |   icc |
 |:-----------|----:|-----:|------:|
 | AfD        | 986 | 0.69 |  0.69 |
@@ -23,7 +23,7 @@ self-to-voter, per party
 | BSW        | 986 | 0.56 |  0.56 |
 | FDP        | 986 | 0.48 |  0.48 |
 
-between-voter, per party pair
+voter-voter, per party pair
  | dot1       | dot2       |   n |    r |   icc |
 |:-----------|:-----------|----:|-----:|------:|
 | LeftParty  | AfD        | 986 | 0.46 |  0.46 |
@@ -74,8 +74,8 @@ top-1 accuracy: 0.035  95% CI [0.025, 0.048]
 
 
 delay between waves (days): median=21, range=13-117
-delay <=28d (n=713): r self-voter = 0.64, r between-voter = 0.41
-delay >28d (n=273): r self-voter = 0.58, r between-voter = 0.37
+delay <=28d (n=713): r self-voter = 0.64, r voter-voter = 0.41
+delay >28d (n=273): r self-voter = 0.58, r voter-voter = 0.37
 ###########################
 # Consistency 
 ###########################

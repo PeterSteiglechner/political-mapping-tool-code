@@ -131,14 +131,15 @@ def joint_panel(subfig, data, x, y, xlim=(-0.05, 1.05), ylim=(-0.05, 1.05), rati
 
 dw1 = df_diff.loc[df_diff.wave == 1].dropna(subset=["pixel_dist", "pairwise_dissimilarity"]).copy()
 dw1["forced"] = is_true(dw1["minPixelDistance_pair_dummy"]) | is_true(dw1["maxPixelDistance_pair_dummy"])
-dw2 = df_diff.loc[df_diff.wave == 2].dropna(subset=["pixel_dist", "voter_dislike"])
-dw2pair = dw2.dropna(subset=['pairwise_dissimilarity'])
+dw2like = df_diff.loc[df_diff.wave == 2].dropna(subset=["pixel_dist", "voter_dislike"]).copy()
+dw2pair = df_diff.loc[df_diff.wave == 2].dropna(subset=["pixel_dist", "pairwise_dissimilarity"]).copy()
+dw2pairlike = df_diff.loc[df_diff.wave == 2].dropna(subset=["voter_dislike", "pairwise_dissimilarity"]).copy()
 
 fig = plt.figure(figsize=(18/2.54, 6./2.54))
 subfigs = fig.subfigures(1, 3, wspace=0.2)
 joint_panel(subfigs[0], dw1, "pixel_dist", "pairwise_dissimilarity")      # wave 1 only
-joint_panel(subfigs[1], dw2, "pixel_dist", "voter_dislike")               # wave 2 only (aversion)
-joint_panel(subfigs[2], dw2pair, "pairwise_dissimilarity", "voter_dislike")               # wave 2 only (aversion)
+joint_panel(subfigs[1], dw2like, "pixel_dist", "voter_dislike")               # wave 2 only (aversion)
+joint_panel(subfigs[2], dw2pairlike, "pairwise_dissimilarity", "voter_dislike")               # wave 2 only (aversion)
 fig.subplots_adjust(left=0.19, bottom=0.18, top=0.99, right=0.99)
 for sf, l in zip(subfigs, string.ascii_uppercase):
     a = sf.get_axes()[0]
@@ -146,13 +147,46 @@ for sf, l in zip(subfigs, string.ascii_uppercase):
 fig.savefig("figs/correlation_pairwiseD_side_by_side.png", dpi=600)
 print("saved figure: ", "figs/correlation_pairwiseD_side_by_side.png" )
 
+#%%
+seed = 1
+n_boot = 100
+for x, y, data, w in zip(["pixel_dist"]*3 + ["pairwise_dissimilarity"], ["pairwise_dissimilarity"]*2 + ["voter_dislike"]*2, [dw1, dw2pair, dw2like, dw2like], [1,2,2,2]):
+    print(f"### validity for correlation {x}--{y} (wave {w} ) ### ") 
+    
+    rng = np.random.default_rng(seed)
+    vv = data.dot1.isin(partiesVars) & data.dot2.isin(partiesVars)
+    sv = (data.dot1 == "self") & data.dot2.isin(partiesVars)
+    
+    # Self-Voter
+    if y=="pairwise_dissimilarity" :
+        corr = data[[x, y]].corr().iloc[0, 1]
+        boots = np.array([data.loc[i, [x,y]].corr().iloc[0,1] for i in (rng.choice(data.index, size=len(data.index)) for _ in range(n_boot))])
+        lo, hi = np.percentile(boots, [2.5, 97.5], axis=0)
+        print(fr"- correlation all pairs pixel dist vs. {y} ={corr:.2f}; 95% CI = [{lo:.2f}, {hi:.2f}]")
+        
+    if y=="pairwise_dissimilarity" or y =="voter_dislike":
+        dat = data.loc[sv, [x, y]]
+        corrS = dat.corr().iloc[0, 1]
+        boots = np.array([dat.loc[i].corr().iloc[0,1] for i in (rng.choice(dat.index, size=len(dat.index)) for _ in range(n_boot))])
+        lo, hi = np.percentile(boots, [2.5, 97.5], axis=0)
+        print(rf"- correlation SV pixel dist vs. {y} "+fr"={corrS:.2f}; 95% CI = [{lo:.2f}, {hi:.2f}]")
+        dat = data.loc[sv, [x, y]]
+    
+    # Voter-Voter    
+    if y=="pairwise_dissimilarity":
+        grp = data.loc[vv].groupby(["dot1", "dot2"])[[x, y]].mean()
+        corrV = grp[[x, y]].corr().iloc[0, 1]
+        boots = np.array([grp.loc[i].corr().iloc[0,1] for i in (rng.choice(grp.index, size=len(grp.index)) for _ in range(n_boot))])
+        lo, hi = np.percentile(boots, [2.5, 97.5], axis=0)
+        print(rf"- correlation mean-VV pixel dist vs. {y} = "+rf"{corrV:.2f} ; 95% CI = [{lo:.2f}, {hi:.2f}]")
 
+        
 #%%
 # participant-level (rank) correlations: robust to pseudo-replication, scale use and bounded sliders
 for lab, dd in [("all 18 pairs", dw1), ("16 random pairs only", dw1[~dw1.forced])]:
     print("map distance ~ dissimilarity, wave 1,", lab,
           summarise_person_level(within_person_corr(dd, "pixel_dist", "pairwise_dissimilarity", min_n=8)))
-dsv2 = dw2[(dw2.dot1 == "self") & dw2.dot2.isin(partiesVars)]
+dsv2 = dw2like[(dw2like.dot1 == "self") & dw2like.dot2.isin(partiesVars)]
 print("self-voter distance ~ aversion, wave 2:",
       summarise_person_level(within_person_corr(dsv2, "pixel_dist", "voter_dislike", min_n=5)))
 
