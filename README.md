@@ -2,7 +2,7 @@
 
 Code for the survey analyses in the manuscript on the Political Mapping Tool. It covers a two-wave survey (Germany, 2026) with belief ratings and spatial-arrangement maps. A stripped down version of the survey tool is in folder `minimal_survey` with its own `README_SURVEY.md`.
 
-<img src="" alt="">
+<img src="figs/fig_MDS2D_maps_w2_LR3_allDots.png" alt="Aggregate Political Maps across left-leaning, moderate, and right-leaning thirds.">
 
 ## Pipeline
 

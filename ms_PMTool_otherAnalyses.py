@@ -53,7 +53,7 @@ print("Full Size of participant data after removal: ", df_p.wave.value_counts().
 print("Full Size of across-wave data after removal: ", len(inds_bothwaves))
 print((df_p.groupby("wave")["id"].count()).to_dict())
 
-
+print("Excluded due to NA: ", df_p.groupby("wave").excl_NA.sum().to_dict())
 #%%
 # ---------------------
 # -----   Demographics

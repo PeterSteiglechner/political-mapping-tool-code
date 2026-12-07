@@ -160,16 +160,16 @@ for x, y, data, w in zip(["pixel_dist"]*3 + ["pairwise_dissimilarity"], ["pairwi
     # Self-Voter
     if y=="pairwise_dissimilarity" :
         corr = data[[x, y]].corr().iloc[0, 1]
-        boots = np.array([data.loc[i, [x,y]].corr().iloc[0,1] for i in (rng.choice(data.index, size=len(data.index)) for _ in range(n_boot))])
+        boots = np.array([data.loc[data.id.isin(i), [x,y]].corr().iloc[0,1] for i in (rng.choice(data.id, size=len(data.id.unique())) for _ in range(n_boot))])
         lo, hi = np.percentile(boots, [2.5, 97.5], axis=0)
-        print(fr"- correlation all pairs pixel dist vs. {y} ={corr:.2f}; 95% CI = [{lo:.2f}, {hi:.2f}]")
+        print(fr"- correlation all pairs {x} vs. {y} ={corr:.2f}; 95% CI = [{lo:.2f}, {hi:.2f}]")
         
     if y=="pairwise_dissimilarity" or y =="voter_dislike":
-        dat = data.loc[sv, [x, y]]
-        corrS = dat.corr().iloc[0, 1]
-        boots = np.array([dat.loc[i].corr().iloc[0,1] for i in (rng.choice(dat.index, size=len(dat.index)) for _ in range(n_boot))])
+        dat = data.loc[sv, ["id", x, y]]
+        corrS = dat[[x,y]].corr().iloc[0, 1]
+        boots = np.array([dat.loc[dat.id.isin(i), [x,y]].corr().iloc[0,1] for i in (rng.choice(dat.id, size=len(dat.id.unique())) for _ in range(n_boot))])
         lo, hi = np.percentile(boots, [2.5, 97.5], axis=0)
-        print(rf"- correlation SV pixel dist vs. {y} "+fr"={corrS:.2f}; 95% CI = [{lo:.2f}, {hi:.2f}]")
+        print(rf"- correlation SV {x} vs. {y} "+fr"={corrS:.2f}; 95% CI = [{lo:.2f}, {hi:.2f}]")
         dat = data.loc[sv, [x, y]]
     
     # Voter-Voter    
@@ -178,7 +178,7 @@ for x, y, data, w in zip(["pixel_dist"]*3 + ["pairwise_dissimilarity"], ["pairwi
         corrV = grp[[x, y]].corr().iloc[0, 1]
         boots = np.array([grp.loc[i].corr().iloc[0,1] for i in (rng.choice(grp.index, size=len(grp.index)) for _ in range(n_boot))])
         lo, hi = np.percentile(boots, [2.5, 97.5], axis=0)
-        print(rf"- correlation mean-VV pixel dist vs. {y} = "+rf"{corrV:.2f} ; 95% CI = [{lo:.2f}, {hi:.2f}]")
+        print(rf"- correlation mean-VV {x} vs. {y} = "+rf"{corrV:.2f} ; 95% CI = [{lo:.2f}, {hi:.2f}]")
 
         
 #%%
@@ -193,7 +193,6 @@ print("self-voter distance ~ aversion, wave 2:",
 #%%
 print("comparison figure dissimilarity wave 1 and wave 2:")
 dw2 = df_diff.loc[df_diff.wave == 2].dropna(subset=["pixel_dist", "pairwise_dissimilarity"]).copy()
-dw2pair["forced"] = is_true(dw1["minPixelDistance_pair_dummy"]) | is_true(dw1["maxPixelDistance_pair_dummy"])
 fig = plt.figure(figsize=(13/2.54, 6./2.54))
 subfigs = fig.subfigures(1, 2, wspace=0.2)
 joint_panel(subfigs[0], dw1, "pixel_dist", "pairwise_dissimilarity")      # wave 1 only
@@ -624,21 +623,21 @@ for w in [1,2]:
 # ---------------------
 print(PRINTHEAD +"# External Validity: Issue-Distance Association by Affiliation \n" + PRINTHEAD)
 
-w =2
-pw1 = valid[(valid.wave == w) & valid.party_close.isin(parties_fullS)]
-n_per_party = pw1.groupby("party_close", observed=True)["id"].nunique()
-fig, ax = plt.subplots(figsize=(18/2.54, 8/2.54))
-sns.barplot(data=pw1, x="op_col", y="alpha", hue="party_close", hue_order=partiesVars, palette=party_cmap,
-            errorbar=("ci", 95), err_kws={"linewidth": 0.8}, ax=ax)
-h, l = ax.get_legend_handles_labels()
-ax.legend(h, [f"{x} ($n={n_per_party.get(x, 0)}$)" for x in l], ncol=4, title=None, frameon=False)
-ax.axhline(0, color="k", lw=0.8); ax.set_xlabel("")
-ax.set_ylabel("avg. issue-distance association " + r"$\overline{\alpha_{n,q}}$")
-ax.grid(axis="y"); plt.xticks(rotation=17, ha="right")
-ax.text(5, 0.42,f"(wave {w})", fontsize=smallfs, ha="left")
-fig.subplots_adjust(right=0.99, top=0.99, left=0.09, bottom=0.2)
-plt.savefig(f"figs/issue_weights_party_w{w}.png", dpi=600)
-print("saved figure ", f"figs/issue_weights_party_w{w}.png")
+for w in [1,2]:
+    pw = valid[(valid.wave == w) & valid.party_close.isin(parties_fullS)]
+    n_per_party = pw.groupby("party_close", observed=True)["id"].nunique()
+    fig, ax = plt.subplots(figsize=(18/2.54, 8/2.54))
+    sns.barplot(data=pw, x="op_col", y="alpha", hue="party_close", hue_order=partiesVars, palette=party_cmap,
+                errorbar=("ci", 95), err_kws={"linewidth": 0.8}, ax=ax)
+    h, l = ax.get_legend_handles_labels()
+    ax.legend(h, [f"{x} ($n={n_per_party.get(x, 0)}$)" for x in l], ncol=4, title=None, frameon=False)
+    ax.axhline(0, color="k", lw=0.8); ax.set_xlabel("")
+    ax.set_ylabel("avg. issue-distance association " + r"$\overline{\alpha_{n,q}}$")
+    ax.grid(axis="y"); plt.xticks(rotation=17, ha="right")
+    ax.text(5, 0.42,f"(wave {w})", fontsize=smallfs, ha="left")
+    fig.subplots_adjust(right=0.99, top=0.99, left=0.09, bottom=0.2)
+    plt.savefig(f"figs/issue_weights_party_w{w}.png", dpi=600)
+    print("saved figure ", f"figs/issue_weights_party_w{w}.png")
 
 # %% 
 
