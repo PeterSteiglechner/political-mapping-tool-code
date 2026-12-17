@@ -3,6 +3,7 @@
 import re
 import string
 from mpl_toolkits.axes_grid1 import make_axes_locatable
+import matplotlib as mpl
 from itertools import combinations
 import numpy as np
 import pandas as pd
@@ -90,43 +91,55 @@ def joint_panel(subfig, data, x, y, xlim=(-0.05, 1.05), ylim=(-0.05, 1.05), rati
     ax_y = divider.append_axes("right", size=f"{100/ratio:.0f}%", pad=0.03, sharey=ax)
     subfig.subplots_adjust(left=0.22, bottom=0.2, right=0.98, top=0.98)
 
-    pw = "pairw" in y
-    color = "cornflowerblue" if pw else "#3CB371"
-    sv = (data.dot1 == "self") & data.dot2.isin(partiesVars)
-    vv = data.dot1.isin(partiesVars) & data.dot2.isin(partiesVars)
-
+    pw = y =="pairwise_dissimilarity"
+    pw_avg = y =="avg_pairwise_dissimilarity"
+    colors = {"pairwise_dissimilarity": "cornflowerblue", "avg_pairwise_dissimilarity":'tomato', "voter_dislike": "#3CB371"}
+    # vv = data.dot1.isin(partiesVars) & data.dot2.isin(partiesVars)
+    maincol = colors[y] if "pixel_dist" in x else mpl.colors.to_hex((np.array(mpl.colors.to_rgb("cornflowerblue")) + np.array(mpl.colors.to_rgb("#3CB371")))/2)
+    print(maincol) 
     sns.regplot(data=data, x=x, y=y, ax=ax, ci=95,
                 line_kws=dict(color="k", linewidth=2, linestyle="--"),
-                scatter_kws=dict(marker="o", s=0.8 if pw else 1.5, alpha=0.05 if pw else 0.15, color=color))
+                scatter_kws=dict(marker="o", edgecolor="none", s=1.5 if pw else 2, alpha=0.1 if pw else 0.3, color=maincol))
+    corr = data[[x, y]].corr().iloc[0, 1]
     if pw:
+        sv = (data.dot1 == "self") & data.dot2.isin(partiesVars)
         sns.regplot(data.loc[sv], x=x, y=y, ax=ax, ci=95,
-                    scatter_kws=dict(marker="o", s=1, alpha=0.2, color="#3CB371"),
-                    line_kws=dict(color="#3CB371", linewidth=2, linestyle="--"))
+                    scatter_kws=dict(marker="o", edgecolor="none", s=2, alpha=0.4, color=colors["voter_dislike"]),
+                    line_kws=dict(color=colors["voter_dislike"], linewidth=2, linestyle="--"))
         corrS = data.loc[sv, [x, y]].corr().iloc[0, 1]
-        grp = data.loc[vv].groupby(["dot1", "dot2"])[[x, y]].mean()
-        corrV = grp[[x, y]].corr().iloc[0, 1]
-        sns.scatterplot(grp, x=x, y=y, ax=ax, color="tomato", s=15, alpha=0.8, legend=False, zorder=5, marker="s")
+        # grp = data.loc[vv].groupby(["dot1", "dot2"])[[x, y]].mean()
+        # corrV = grp[[x, y]].corr().iloc[0, 1]
+    if pw_avg:
+        sns.scatterplot(data, x=x, y=y, ax=ax, color=maincol, s=10, alpha=0.7, legend=False, zorder=5, marker="s")
 
     ax.set_aspect("equal"); ax.set_xlim(xlim); ax.set_ylim(ylim)
-    bins = np.linspace(-0.0-EPS, 1.0+EPS, 15)
-    sns.histplot(data=data, x=x, ax=ax_x, stat="density", bins=bins, color=color, lw=0.5)
-    sns.histplot(data=data, y=y, ax=ax_y, stat="density", bins=bins, color=color, lw=0.5)
+    if "avg" not in y:
+        bins = np.linspace(-0.0-EPS, 1.0+EPS, 15)
+        sns.histplot(data=data, x=x, ax=ax_x, stat="density", bins=bins, color=maincol, lw=0.5)
+        sns.histplot(data=data, y=y, ax=ax_y, stat="density", bins=bins, color=maincol, lw=0.5)
     ax_x.set_xlim(xlim); ax_x.axis("off"); ax_y.set_ylim(ylim); ax_y.axis("off")
 
-    corr = data[[x, y]].corr().iloc[0, 1]
-    ax.text(0.975, 0.33 if pw else 0.11, fr"$r{r'_{\rm all}' if pw else ''}={corr:.2f}$", ha="right", fontsize=bigfs)
     print(fr"$r{r'_{\rm all}' if pw else ''}={corr:.2f}$")
-    waves = ' & '.join(data.wave.unique().astype(str))
-    ax.text(0.975, 0.02, f"\n(wave {waves})", ha="right", fontsize=smallfs)
     ax.set_xticks([0,0.5,1])
     ax.set_yticks([0,0.5,1])
-    if pw:
-        ax.text(0.975, 0.12, r"$r(d_{S,v}, \delta_{S,v})"+fr"={corrS:.2f}$", ha="right", fontsize=bigfs, color="#2E8B57")
-        ax.text(0.975, 0.22, r"$r({\overline{d_{vw}}, \overline{\delta_{vw}}})="+rf"{corrV:.2f}$", ha="right", fontsize=bigfs, color="tomato")
-        print(r"$r(d_{S,v}, \delta_{S,v})"+fr"={corrS:.2f}$")
-        print(r"$r({\overline{d_{vw}}, \overline{\delta_{vw}}})="+rf"{corrV:.2f}$")
-    ax.set_xlabel(r"map distance $d_n(i,j)$" if "pixel_dist" in x else (r"pairwise dissimilarity $\delta_n(i,j)$" if "pairw" in x else x))
-    ax.set_ylabel(r"pairwise dissimilarity $\delta_n(i,j)$" if pw else r"voter aversion (dislike) $a_n(v)$")
+
+    waves = ' & '.join(data.wave.unique().astype(str))
+    texcol = lambda col: np.clip(np.array(mpl.colors.to_rgb(col)), 0,1)
+    ax.set_xlabel(r"map distance $d_n(i,j)$" if "pixel_dist"==x else
+                  (r"avg. voter-voter distance $\overline{d_n}(v,w)$" if pw_avg else
+                  r"pairwise dissimilarity $\delta_n(i,j)$" if "pairw" in x else x))
+    props = dict(boxstyle='round', facecolor='white', alpha=0.8, pad=0, edgecolor="none")
+    if pw: 
+        ax.text(0.975, 0.23 if pw else 0.12, fr"$r{r'_{\rm all}' if pw else ''}={corr:.2f}$", ha="right", fontsize=smallfs, bbox=props)
+        ax.text(0.975, 0.13, r"$r_{S,v}"+fr"={corrS:.2f}$", ha="right", fontsize=smallfs, color=texcol(colors["voter_dislike"]), bbox=props)
+        ax.set_ylabel("pairwise dissimilarity $\delta_n(i,j)$")
+    elif pw_avg: 
+        ax.text(0.975, 0.12, r"$r="+rf"{corr:.2f}$", ha="right", fontsize=smallfs, color=texcol(maincol), bbox=props)
+        ax.set_ylabel("avg. voter-voter\ndissimilarity $\delta_n(v,w)$")
+    else:
+        ax.text(0.975,  0.12, fr"$r={corr:.2f}$", ha="right", fontsize=smallfs, bbox=props)
+        ax.set_ylabel(r"voter aversion $a_n(v)$")
+    ax.text(0.975, 0.01, f"(wave {waves})", va="bottom", ha="right", fontsize=tinyfs, bbox=props)
     return ax
 
 dw1 = df_diff.loc[df_diff.wave == 1].dropna(subset=["pixel_dist", "pairwise_dissimilarity"]).copy()
@@ -134,18 +147,22 @@ dw1["forced"] = is_true(dw1["minPixelDistance_pair_dummy"]) | is_true(dw1["maxPi
 dw2like = df_diff.loc[df_diff.wave == 2].dropna(subset=["pixel_dist", "voter_dislike"]).copy()
 dw2pair = df_diff.loc[df_diff.wave == 2].dropna(subset=["pixel_dist", "pairwise_dissimilarity"]).copy()
 dw2pairlike = df_diff.loc[df_diff.wave == 2].dropna(subset=["voter_dislike", "pairwise_dissimilarity"]).copy()
+vv = dw1.dot1.isin(partiesVars) & dw1.dot2.isin(partiesVars)
+dw1_avg = dw1.loc[vv].groupby(["dot1", "dot2", "wave"])[["pixel_dist", "pairwise_dissimilarity"]].mean().rename(columns={c: "avg_"+c for c in ["pixel_dist", "pairwise_dissimilarity"]}).reset_index()
 
-fig = plt.figure(figsize=(18/2.54, 6./2.54))
-subfigs = fig.subfigures(1, 3, wspace=0.2)
+fig = plt.figure(figsize=(10/2.54, 9./2.54))
+subfigs = fig.subfigures(2, 2, wspace=0.01, hspace=0.1)
+subfigs = subfigs.flatten()
 joint_panel(subfigs[0], dw1, "pixel_dist", "pairwise_dissimilarity")      # wave 1 only
-joint_panel(subfigs[1], dw2like, "pixel_dist", "voter_dislike")               # wave 2 only (aversion)
-joint_panel(subfigs[2], dw2pairlike, "pairwise_dissimilarity", "voter_dislike")               # wave 2 only (aversion)
-fig.subplots_adjust(left=0.19, bottom=0.18, top=0.99, right=0.99)
+joint_panel(subfigs[1], dw1_avg, "avg_pixel_dist", "avg_pairwise_dissimilarity")      # wave 1 only
+joint_panel(subfigs[2], dw2like, "pixel_dist", "voter_dislike")               # wave 2 only (aversion)
+joint_panel(subfigs[3], dw2pairlike, "pairwise_dissimilarity", "voter_dislike")               # wave 2 only (aversion)
+fig.subplots_adjust(left=0.19, bottom=0.22, top=0.98, right=0.99)
 for sf, l in zip(subfigs, string.ascii_uppercase):
     a = sf.get_axes()[0]
     a.text(-0.075, 1.05, l, fontsize=bigfs, fontweight="bold", transform=a.transAxes, va="bottom", ha="left")
-fig.savefig("figs/correlation_pairwiseD_side_by_side.png", dpi=600)
-print("saved figure: ", "figs/correlation_pairwiseD_side_by_side.png" )
+fig.savefig("figs/validity_concurrent_2x2.png", dpi=600)
+print("saved figure: ", "figs/validity_concurrent_2x2.png" )
 
 #%%
 seed = 1

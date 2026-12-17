@@ -219,7 +219,7 @@ columns = [(n, l, l, selectedDots) for n,l in enumerate(labels)]#+[(f"pooled{'\n
 w=1
 base = df_diff.query("wave == @w and dot1 in @selectedDots and dot2 in @selectedDots")
 
-fig1 = plt.figure(figsize=(18/2.54, 8/2.54))
+fig1 = plt.figure(figsize=(16/2.54, 7/2.54))
 gs1 = fig1.add_gridspec(1, len(columns))
 gs1.set_height_ratios([1])
 allDistances = {}
