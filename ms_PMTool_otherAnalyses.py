@@ -81,7 +81,7 @@ def get_shares(df, var, wave=1):
     names =  {"Miscellaneous":"Otherparty", "NotVoting":"Noparty"}
     return all_shares.rename(index=names), party_shares.rename(index=names)
 vote_all, vote_party = get_shares(df_p, "party_vote")
-affil_all, affil_party = get_shares(df_p, "party_close")
+support_all, support_party = get_shares(df_p, "party_close")
 
 polls = {
     "CDU/CSU": 26,
@@ -98,8 +98,8 @@ polls = {
 table = pd.DataFrame(index=polls.keys())
 table["Voting intention share"] = vote_all
 table["Voting intention share (without None)"] = vote_party
-table["Affiliation share"] = affil_all
-table["Affiliation share (without None/Refuse)"] = affil_party
+table["Affiliation share"] = support_all
+table["Affiliation share (without None/Refuse)"] = support_party
 table["Election polls"] = pd.Series(polls)
 table = table.rename(index={
     "Noparty": "No Party",
@@ -124,19 +124,19 @@ parties_vote_sort = [
     "CDU/CSU", "AfD", "NotVoting"
 ]
 names = {"Miscellaneous":"Misc", "NotVoting":"None", "GreenParty":"Greens", "LeftParty": "Left", "Refusetosay/Noanswer":"Refuse/NA", "Otherparty":"Other party" ,"Noparty":"No party"}
-affil = df_p.pivot_table(index="id", columns="wave", values="party_close", aggfunc="first")
+support = df_p.pivot_table(index="id", columns="wave", values="party_close", aggfunc="first")
 vote = df_p.loc[df_p.wave==1, ["party_vote", "id"]]
-affilvote = affil.merge(vote, on="id", how="left")
+supportvote = support.merge(vote, on="id", how="left")
 fig, axs = plt.subplots(1, 2, figsize=(14/2.54 * 3/2, 10/2.54), sharex=False, sharey=False)
-vmax = max([pd.crosstab(d1, d2).values.max() for d1, d2 in [(affilvote[1], affilvote[2]), (affilvote[1], affilvote["party_vote"])]])
-dd = pd.DataFrame([affilvote[1], affilvote[2]]).T.dropna()
-print(f"Cohen's Kappa: Party affiliation wave 1 and 2: {cohen_kappa_score(dd[1], dd[2]):.3f}")
+vmax = max([pd.crosstab(d1, d2).values.max() for d1, d2 in [(supportvote[1], supportvote[2]), (supportvote[1], supportvote["party_vote"])]])
+dd = pd.DataFrame([supportvote[1], supportvote[2]]).T.dropna()
+print(f"Cohen's Kappa: Party support wave 1 and 2: {cohen_kappa_score(dd[1], dd[2]):.3f}")
 
-dv = pd.DataFrame([affilvote[1], affilvote['party_vote']]).T
+dv = pd.DataFrame([supportvote[1], supportvote['party_vote']]).T
 pp = [p for p in partiesVars if not p in ['FDP','BSW']]
 dv = dv.loc[dv[1].isin(pp) & dv['party_vote'].isin(pp)].dropna()
-print(f"Cohen's Kappa: Party affiliation wave 1 and vote intention: {cohen_kappa_score(dv[1], dv['party_vote']):.3f}")
-for (d1, d2), ax in zip([(affilvote[1], affilvote[2]), (affilvote[1], affilvote["party_vote"])], axs):
+print(f"Cohen's Kappa: Party support wave 1 and vote intention: {cohen_kappa_score(dv[1], dv['party_vote']):.3f}")
+for (d1, d2), ax in zip([(supportvote[1], supportvote[2]), (supportvote[1], supportvote["party_vote"])], axs):
     sns.heatmap((
         pd.crosstab(d1, d2)
             .fillna(0)
@@ -168,7 +168,17 @@ fig.tight_layout()
 plt.savefig("figs/reliability_partyAffiliation.png", dpi=600)
 print("saved figure ", "figs/reliability_partyAffiliation.png")
 
-
+#%%
+confusion = (pd.crosstab(supportvote[1], supportvote[2])
+            .fillna(0)
+            .astype(int)
+            .loc[partiesVars, partiesVars]
+            .rename(index=names, columns=names)
+        )
+print(f"people supporting the same party: {np.sum(np.diag(confusion))}\n", 
+      f"people supporting another party than in wave 1: {np.sum(confusion) - np.sum(np.diag(confusion))}\n", 
+      f"percentage: {(np.sum(np.diag(confusion)) / np.sum(confusion)):.2f}"
+)
 #%%
 # ---------------------
 # -----   Left-Right
@@ -195,7 +205,7 @@ for w in [1,2]:
         loc="upper left"
     )
     ax.set_ylim(0,230)
-    ax.set_ylabel("count party affiliation")
+    ax.set_ylabel("count party support")
     ax.set_xlabel("")
     ax.set_xticks(ax.get_xticks())
     ax.set_xticklabels([f"{l.get_text()}\n($n={compositionLRtot.rename(index=names)[l.get_text()].sum()}$)" for l in ax.xaxis.get_ticklabels()])
@@ -479,14 +489,20 @@ df_p.loc[df_p.wave==1, ["time_spam18dots", "time_pairwise18pairs"]].describe(per
 mapper ={"time_spam18dots":"political map", "time_pairwise18pairs":"pairwise"}
 fig, ax = plt.subplots(1,1,figsize=(8/2.54,5/2.54))
 sub = df_p[["wave", "time_spam18dots", "time_pairwise18pairs"]].melt(id_vars="wave", value_name="completion time", var_name="task").replace(mapper)
-sns.boxplot(sub, y="completion time", hue="task", x="wave", fill=False, palette="Set1", fliersize=1, legend=False, gap=0.1, width=0.8)#, showmeans=True, meanprops={'marker':'o','markerfacecolor':'k', 'markeredgecolor':'k','markersize':'4'})
+pal = {t: mpl.colors.to_rgba(c, 0.5) for t, c in zip(sub["task"].unique(), sns.color_palette("Set1"))}
+kw = dict(y="completion time", hue="task", x="wave", fill=False, fliersize=1, legend=False, gap=0.3, width=0.9, )
+sns.boxplot(sub[sub["wave"] != 2], palette="Set1", **kw)
+sns.boxplot(sub[sub["wave"] == 2], palette=pal, **kw,)# sns.boxplot(sub, y="completion time", hue="task", x="wave", fill=False, palette="Set1", fliersize=1, legend=False, gap=0.3, width=0.9)#, showmeans=True, meanprops={'marker':'o','markerfacecolor':'k', 'markeredgecolor':'k','markersize':'4'})
 # ax.legend(title="", frameon=False)
 ax.set_xlabel("")
-ymax = 500
-ax.text(-0.18, ymax*2.5/4, "political\nmapping", color=plt.get_cmap("Set1")(0), ha="left", rotation=0)
-ax.text(0.22, ymax*3/4, "pair-\nwise", color=plt.get_cmap("Set1")(1), ha="left", rotation=0)
-ax.text(1-0.18, ymax*2.5/4, "political\nmapping", color=plt.get_cmap("Set1")(0), ha="left", rotation=0)
-ax.text(1.22, ymax*3/4, "pair-\nwise", color=plt.get_cmap("Set1")(1), ha="left", rotation=0)
+ymax = 575
+ax.set_ylabel(r"completion time $[s]$")
+ax.text(-0.02, ymax*3.6/4, "political\nmapping", color=plt.get_cmap("Set1")(0), ha="center", va="top", rotation=0, fontdict={'weight':'bold'})
+ax.text(-0.02, ymax*3.58/4, "\n\n$\downarrow$\n$\sim$120\nestimates", color=plt.get_cmap("Set1")(0), ha="center", va="top", rotation=0, fontdict={'weight':'normal'})
+ax.text(0.43, ymax*3.8/4, "pairwise\ntask", color=plt.get_cmap("Set1")(1), ha="center", rotation=0, va="top", fontdict={'weight':'bold'})
+ax.text(0.43, ymax*3.78/4, "\n\n$\downarrow$\n18\nestimates", color=plt.get_cmap("Set1")(1), ha="center", rotation=0, va="top", fontdict={'weight':'normal'})
+ax.text(1-0.19, ymax*3.6/4, "political\nmapping", color=plt.get_cmap("Set1")(0), ha="left", va="top",rotation=0, fontdict={'weight':'bold'}, alpha=0.7)
+ax.text(1.26, ymax*3.8/4, "pair-\nwise\ntask", color=plt.get_cmap("Set1")(1), ha="left", va="top",rotation=0, fontdict={'weight':'bold'}, alpha=0.7)
 ax.set_xticks(ax.get_xticks())
 ax.set_xticklabels([f"wave {w.get_text()}" for w in ax.get_xticklabels()])
 outliers = sub.loc[(sub.wave==1) & (sub["completion time"]>ymax), "task"].value_counts() 

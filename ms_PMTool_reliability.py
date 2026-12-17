@@ -51,7 +51,7 @@ def wide_to_long(d, target_col):
         id_vars=target_col, var_name="wave", value_name="pixel_dist")
 
 
-def pearson_r(d):
+def pearson_r_acrossWave(d):
     return pearsonr(d["wave 1"], d["wave 2"]).statistic
 
 
@@ -121,7 +121,7 @@ print(PRINTHEAD +"# Test Retest Pooled/PerPair \n" + PRINTHEAD)
 for label, d in [("self-voter", d_self),
                  ("voter-voter", d_between),
                  ("all pairs including voters", dists)]:
-    print(f"test-retest r, {label}: {pearson_r(d):.2f}")
+    print(f"test-retest r, {label}: {pearson_r_acrossWave(d):.2f}")
 
 print(f"ICC(A,1) self-voter:  {icc_a1(wide_to_long(d_self, 'target'), 'target'):.2f}")
 print(f"ICC(A,1) voter-voter: {icc_a1(wide_to_long(d_between, 'target'), 'target'):.2f}")
@@ -135,7 +135,7 @@ def per_pair_reliability(d, group_cols):
         key = key if isinstance(key, tuple) else (key,)
         long = g[["id", "wave 1", "wave 2"]].melt(
             id_vars="id", var_name="wave", value_name="pixel_dist")
-        rows.append([*key, len(g), pearson_r(g), icc_a1(long, "id")])
+        rows.append([*key, len(g), pearson_r_acrossWave(g), icc_a1(long, "id")])
     return (pd.DataFrame(rows, columns=[*group_cols, "n", "r", "icc"])
               .sort_values("icc", ascending=False))
 
@@ -160,7 +160,7 @@ for ax, d, title, grid, letter in zip(
     ax.set_xlabel("wave 1 map distance", fontsize=smallfs)
     ax.set_title(title, x=0.5, ha="center", y=0.92, va="top", fontsize=smallfs)
     ax.text(0.5,0.88, r"$d_n(S,v)$ with $v\in V$" if 'self' in title else r"$d_n(v,w)$ with $v,w\in V$", va="top", ha="center", fontsize=tinyfs)
-    ax.text(0.95, 0.05, fr"$r={pearson_r(d):.2f}$",
+    ax.text(0.95, 0.05, fr"$r={pearson_r_acrossWave(d):.2f}$",
             ha="right", va="bottom", transform=ax.transAxes, fontsize=smallfs)
     ax.text(0.025, 0.975, letter, fontsize=bigfs, weight="bold",
             ha="left", va="top", transform=ax.transAxes)
@@ -197,7 +197,9 @@ def stability_report(C, label):
     n = len(C)
     Z = np.arctanh(np.clip(C, -.999, .999))
     within  = np.diag(Z)
+    withinraw = np.diag(C)
     between = (Z.sum(1) - within) / (n - 1)
+    betweenraw = (C.sum(1) - withinraw) / (n - 1)
     pct     = (C < np.diag(C)[:, None]).sum(1) / (n - 1)
     top1    = (C.argmax(1) == np.arange(n)).astype(float)   # own profile is the best match
 
@@ -205,7 +207,8 @@ def stability_report(C, label):
     print(f"own profile is the best match: {int(top1.sum())} of {n} participants "
           f"({top1.mean():.3f}; chance {1/n:.3f})")
     idx = np.random.default_rng(0).integers(0, n, (2000, n))
-    for name, v, f in [("within r", within, np.tanh), ("between r", between, np.tanh),
+    for name, v, f in [("within r (fisher)", within, np.tanh), ("between r (fisher)", between, np.tanh),
+                       ("within r (raw)", withinraw, lambda x: x), ("between r (raw)", betweenraw, lambda x: x),
                        ("difference (z)", within - between, lambda x: x),
                        ("percentile rank", pct, lambda x: x),
                        ("top-1 accuracy", top1, lambda x: x)]:
@@ -216,8 +219,73 @@ for dcen, label in [(False, "raw"), (True, "center_pairs")]:
     C, ids = profile_matrix(d_between, ["dot1", "dot2"], center_pairs=dcen)
     stability_report(C, label)
     
-    
+#%%
+C, ids = profile_matrix(d_between, ["dot1", "dot2"], center_pairs=False)
 
+within = pd.Series(np.diag(C))
+off = pd.Series(C[~np.eye(len(C), dtype=bool)])
+
+df = pd.concat([
+    pd.DataFrame({"group": "within", "value": within}),
+    pd.DataFrame({"group": "between", "value": off}),
+])
+
+fig, ax = plt.subplots(figsize=(8 / 2.54, 5.5/ 2.54), dpi=600)
+order = ["within", "between"]
+palette = {"within": "tomato", "between": "tomato"}
+
+# 1. Soft background distribution
+sns.violinplot(
+    data=df, x="group", y="value", order=order,
+    inner=None, cut=0, linewidth=0.8, alpha=0.2,
+    palette=palette, ax=ax, hue="group"
+)
+
+# 2. Subsampled points so large 'between' pairs don't turn into noise
+for g in order:
+    sub = df[df.group == g]
+    print(len(sub))
+    if len(sub) > 5000:
+        sub = sub.sample(5000, random_state=0)
+    sns.stripplot(
+        data=sub, x="group", y="value", order=order,
+        size=1.8 if g == "within" else 1.2,
+        jitter=0.22, color=palette[g], alpha=0.35 if g == "within" else 0.15,
+        edgecolor="none", ax=ax
+    )
+
+# 3. Bootstrap mean & 95% CI (short bars centered per group)
+n = len(C)
+rng = np.random.default_rng(0)
+B = 100
+boot = np.empty((B, 2))
+for b in range(B):
+    idx = rng.integers(0, n, n)
+    Cb = C[np.ix_(idx, idx)]
+    same = idx[:, None] == idx[None, :]
+    boot[b, 0] = np.diag(Cb).mean()
+    boot[b, 1] = Cb[~same].mean()
+
+means = np.array([np.diag(C).mean(), C[~np.eye(n, dtype=bool)].mean()])
+lo, hi = np.percentile(boot, [2.5, 97.5], axis=0)
+
+for i, m in enumerate(means):
+    ax.vlines(i, lo[i], hi[i], color="black", lw=1.2, zorder=5)
+    ax.hlines(m, i - 0.12, i + 0.12, color="black", lw=1.8, zorder=6)
+    ax.scatter(i, m, color="black", s=10, zorder=7)
+
+diff = boot[:, 0] - boot[:, 1]
+print(means[0] - means[1], np.percentile(diff, [2.5, 97.5]))
+
+ax.set_xticks([0, 1])
+ax.set_xticklabels(["within-participant", "between-participant"])
+ax.set_xlabel("")
+ax.set_ylabel("voter-voter distance profile\ncorrelations wave 1 vs. wave 2")
+ax.grid(axis="y", color="#b4b4b4", lw=0.6, ls=":")
+ax.set_axisbelow(True)
+sns.despine(ax=ax)
+plt.tight_layout()
+plt.savefig("figs/between-person_voter-voter_reliability.png", dpi=600)
 # %% Does the delay between waves matter?
 
 # ---------------------
@@ -230,13 +298,13 @@ t = (df_p.loc[df_p.id.isin(ids_both)]
 delay_days = (t[2] - t[1]).dt.days
 print(f"\ndelay between waves (days): median={delay_days.median():.0f}, "
       f"range={delay_days.min()}-{delay_days.max()}")
-
-groups = {f"<={EARLY_LATE_CUTOFF_DAYS}d": delay_days.index[delay_days <= EARLY_LATE_CUTOFF_DAYS],
-          f">{EARLY_LATE_CUTOFF_DAYS}d": delay_days.index[delay_days > EARLY_LATE_CUTOFF_DAYS]}
-for name, ids in groups.items():
-    print(f"delay {name} (n={len(ids)}): "
-          f"r self-voter = {pearson_r(d_self[d_self.id.isin(ids)]):.2f}, "
-          f"r voter-voter = {pearson_r(d_between[d_between.id.isin(ids)]):.2f}")
+EARLY_LATE_CUTOFF_DAYS_LIST = [0,15, 29, 57, np.inf]
+for cut1, cut2 in zip(EARLY_LATE_CUTOFF_DAYS_LIST, EARLY_LATE_CUTOFF_DAYS_LIST[1:]):
+    print(f"time between waves (=delay) in [{cut1} days, {cut2} days)")
+    ids =delay_days.index[(delay_days >= cut1) & (delay_days < cut2)]
+    print(f"\t n={len(ids)}: \n"
+        f"\tr self-voter = {pearson_r_acrossWave(d_self[d_self.id.isin(ids)]):.2f},\n"
+        f"\tr voter-voter = {pearson_r_acrossWave(d_between[d_between.id.isin(ids)]):.2f}")
 
 
 #%%
@@ -416,7 +484,7 @@ for w in [1]:
     g1, g2 = ("SPD", 'AfD')
     p1,p2 = ("SPD", "CDU/CSU")
     x, y = (Ds[g1][(p1, p2)], Ds[g2][(p1,p2)])
-    ax.annotate(f"e.g. distance between {p1} & {p2.replace('Party', ' Party')} voters\n"+rf"$d_n({p1}, {p2})$"+f" in average maps\nof {g1} ($x$) vs.{g2} ($y$) affiliates", (x,y), (x+0.055,y-0.), arrowprops=dict(arrowstyle="-|>"), fontsize=tinyfs, va="top", ha="left")
+    ax.annotate(f"e.g. distance between {p1} & {p2.replace('Party', ' Party')} voters\n"+rf"$d_n({p1}, {p2})$"+f" in average maps\nof {g1} ($x$) vs.{g2} ($y$) supporters", (x,y), (x+0.055,y-0.), arrowprops=dict(arrowstyle="-|>"), fontsize=tinyfs, va="top", ha="left")
     ax.text(0.99,0.97, f"(wave {w})", transform=ax.transAxes, fontsize=tinyfs,  ha="right", va="top")
     fig.tight_layout()
     plt.savefig("figs/correlation_betweenVoter_Party.png", dpi=600)

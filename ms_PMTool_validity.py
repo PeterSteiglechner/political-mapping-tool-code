@@ -262,7 +262,7 @@ def report(label, m, term, direction="negative", scale=1.0):
           f"SD(u)={np.sqrt(var_u):.3f} SD(res)={np.sqrt(var_e):.3f}"
           + (f"  ICC={icc:.2f}" if not slope else "") + "\n")
 
-# ---- H1: ingroup voter placed closer (participants with a party affiliation only) ----
+# ---- H1: ingroup voter placed closer (participants with a party support only) ----
 for w in (1, 2):
     d1 = df_diff.query("wave == @w and dot1 == 'self' and dot2 in @partiesVars and party_close in @partiesVars")
     report(f"H1 w{w} preregistered", fit_lmm("pixel_dist ~ ingroupdummy", d1), "ingroupdummy")
@@ -317,10 +317,10 @@ print(PRINTHEAD +"# External Validity: Hate Matrix \n" + PRINTHEAD)
 partyShort = dict(zip(partiesVars, [p.replace("Party", "") for p in partiesVars]))
 
 zSelect2 = f"wave==2 and dot1=='self' and dot2 in {partiesVars} and party_close in {partiesVars}"
-ref2 = df_diff.query(zSelect2)   # z-scores relative to wave-2 participants affiliated with any party
+ref2 = df_diff.query(zSelect2)   # z-scores relative to wave-2 participants who support any party
 df_diff["dislike_z"] = (df_diff["voter_dislike"] - ref2["voter_dislike"].mean()) / ref2["voter_dislike"].std()
 # zSelect1 = f"wave==1 and dot1=='self' and dot2 in {partiesVars} and party_close in {partiesVars}"
-ref1 = df_diff.query(zSelect2)   # z-scores relative to wave-2 participants affiliated with any party
+ref1 = df_diff.query(zSelect2)   # z-scores relative to wave-2 participants who support any party
 df_diff["pixel_dist_z"] = (df_diff["pixel_dist"] - ref1["pixel_dist"].mean()) / ref1["pixel_dist"].std()
 ref1 = df_diff.query(zSelect2)  # re-query: now contains the z-columns
 ref2 = df_diff.query(zSelect2)  # re-query: now contains the z-columns
@@ -343,7 +343,7 @@ sns.heatmap(dist_matrix.loc[names, names], annot=True, fmt=".1f", annot_kws={"fo
 for ax in (ax1, ax2):
     ax.set_aspect("equal")
     ax.set_ylabel("" if ax is ax1 else "evaluated voter $v$")
-    ax.set_xlabel(r"party affiliation $\pi_n$")
+    ax.set_xlabel(r"party support $\pi_n$")
     ax.yaxis.set_tick_params(rotation=0)
     ax.xaxis.set_ticklabels(ax.xaxis.get_ticklabels(), fontsize=tinyfs)
 ax2.set_title("map distance"); ax1.set_title("voter aversion")
@@ -367,23 +367,23 @@ print(pd.DataFrame({"abs-dislike": dislike_matrix.abs().values.flatten(),
 print(PRINTHEAD + "# External Validity: Hate Matrix -- Asymmetry \n" + PRINTHEAD)
 
 def raw_asymmetry(ref, value_col, parties, min_n=30, n_boot=1000, seed=0):
-    """asym(A,B) = mean rating of B-voters by A-affiliates  -  mean rating of A-voters by B-affiliates.
-    Positive: A-affiliates place B voters farther away / feel more aversion than B-affiliates do toward A voters.
+    """asym(A,B) = mean rating of B-voters by A supporters  -  mean rating of A-voters by B supporters.
+    Positive: A supporters place B voters farther away / feel more aversion than B supporters do toward A voters.
     95% CI from a participant bootstrap."""
     W = ref.pivot_table(index="id", columns="dot2", values=value_col)[parties]
-    aff = ref.drop_duplicates("id").set_index("id")["party_close"].reindex(W.index).to_numpy()
+    support = ref.drop_duplicates("id").set_index("id")["party_close"].reindex(W.index).to_numpy()
     X, col = W.to_numpy(), {p: i for i, p in enumerate(parties)}
-    keep = [p for p in parties if (aff == p).sum() >= min_n]
+    keep = [p for p in parties if (support == p).sum() >= min_n]
     prs = list(combinations(keep, 2))
 
     def asym(X, a):
         return np.array([np.nanmean(X[a == A, col[B]]) - np.nanmean(X[a == B, col[A]]) for A, B in prs])
 
     rng = np.random.default_rng(seed)
-    boots = np.array([asym(X[i], aff[i]) for i in (rng.integers(0, len(aff), len(aff)) for _ in range(n_boot))])
+    boots = np.array([asym(X[i], support[i]) for i in (rng.integers(0, len(support), len(support)) for _ in range(n_boot))])
     lo, hi = np.percentile(boots, [2.5, 97.5], axis=0)
     return pd.DataFrame({"A": [a for a, b in prs], "B": [b for a, b in prs],
-                         "asym": asym(X, aff), "lo": lo, "hi": hi})
+                         "asym": asym(X, support), "lo": lo, "hi": hi})
     
 w = 2
 zSelect = f"wave=={w} and dot1=='self' and dot2 in {partiesVars} and party_close in {partiesVars}"
@@ -421,9 +421,9 @@ ax.legend(handles=[Line2D([0], [0], marker="o", color=red, label="Aversion", lw=
                    ],
           frameon=False, loc="lower right")
 ax.spines[["top", "right", "left"]].set_visible(False)
-ax.set_title("Asymmetry in voter perceptions by party affiliation", pad=24)
-fig.text(0.6, 0.9, "Positive values indicate that A-affiliated participants place B voters farther away "
-         "\nor feel more aversion toward them than B-affiliated participants do toward A voters.",
+ax.set_title("Asymmetry in voter perceptions by party support", pad=24)
+fig.text(0.6, 0.9, "Positive values indicate that A supporters place B voters farther away "
+         "\nor feel more aversion toward them than B supporters do toward A voters.",
          ha="center", va="top", fontsize=smallfs)
 fig.tight_layout()
 plt.savefig(f"figs/dislike-distance-asymmetries{'_wave1' if w==1 else ''}.png", dpi=600)
@@ -563,7 +563,7 @@ hue_order = [f"{g}, wave {w}" for g in labels for w in (1, 2)]
 palette = {**{f"{g}, wave 1": cmapLR[g] for g in labels}, **{f"{g}, wave 2": lighten(cmapLR[g]) for g in labels}}
 
 for strip in (False, True):
-    fig, ax = plt.subplots(figsize=(18/2.54, 8/2.54))
+    fig, ax = plt.subplots(figsize=(16/2.54, 6/2.54))
     if strip:
         sns.stripplot(data=lr_plot, x="op_col", y="alpha", hue="grp_wave", hue_order=hue_order,
                       palette=palette, size=1, ax=ax, dodge=True, legend=False)
@@ -574,9 +574,10 @@ for strip in (False, True):
                     errorbar=("ci", 95), err_kws={"linewidth": 0.8}, ax=ax)
         ax.legend(ncol=3, title=None, frameon=False)
     ax.axhline(0, color="k", lw=0.8); ax.set_xlabel("")
-    ax.set_ylabel("avg. issue-distance association " + r"$\overline{\alpha_{n,q}}$")
+    ax.set_ylabel("issue-distance association " + r"$\alpha_{n,q}$")
     ax.grid(axis="y"); plt.xticks(rotation=17, ha="right")
-    fig.subplots_adjust(right=0.99, top=0.99, left=0.09, bottom=0.2)
+    fig.subplots_adjust(right=0.99, top=0.99, left=(0.07 if not strip else 0.09), bottom=0.24)
+    # fig.set_facecolor("pink")
     plt.savefig(f"figs/issue_weights_lr3_w12{'_strip' if strip else ''}.png", dpi=600)
     print("saved figure ", f"figs/issue_weights_lr3_w12{'_strip' if strip else ''}.png")
     
@@ -619,23 +620,23 @@ for w in [1,2]:
 # %% 
 
 # ---------------------
-# -----   External Validity: Issue-Distance Association by Affiliation
+# -----   External Validity: Issue-Distance Association by Support
 # ---------------------
-print(PRINTHEAD +"# External Validity: Issue-Distance Association by Affiliation \n" + PRINTHEAD)
+print(PRINTHEAD +"# External Validity: Issue-Distance Association by Support \n" + PRINTHEAD)
 
 for w in [1,2]:
     pw = valid[(valid.wave == w) & valid.party_close.isin(parties_fullS)]
     n_per_party = pw.groupby("party_close", observed=True)["id"].nunique()
-    fig, ax = plt.subplots(figsize=(18/2.54, 8/2.54))
+    fig, ax = plt.subplots(figsize=(16/2.54, 7/2.54))
     sns.barplot(data=pw, x="op_col", y="alpha", hue="party_close", hue_order=partiesVars, palette=party_cmap,
                 errorbar=("ci", 95), err_kws={"linewidth": 0.8}, ax=ax)
     h, l = ax.get_legend_handles_labels()
     ax.legend(h, [f"{x} ($n={n_per_party.get(x, 0)}$)" for x in l], ncol=4, title=None, frameon=False)
     ax.axhline(0, color="k", lw=0.8); ax.set_xlabel("")
-    ax.set_ylabel("avg. issue-distance association " + r"$\overline{\alpha_{n,q}}$")
+    ax.set_ylabel("issue-distance association " + r"$\alpha_{n,q}$")
     ax.grid(axis="y"); plt.xticks(rotation=17, ha="right")
     ax.text(5, 0.42,f"(wave {w})", fontsize=smallfs, ha="left")
-    fig.subplots_adjust(right=0.99, top=0.99, left=0.09, bottom=0.2)
+    fig.subplots_adjust(right=0.99, top=0.99, left=0.07, bottom=0.24)
     plt.savefig(f"figs/issue_weights_party_w{w}.png", dpi=600)
     print("saved figure ", f"figs/issue_weights_party_w{w}.png")
 

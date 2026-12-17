@@ -259,8 +259,7 @@ for col, title, g, incldots in [columns[1],columns[0],columns[2]]:
 axes = [axes[1], axes[0], axes[2]]
 for ax, l in zip(axes[::(len(dims))], string.ascii_uppercase[:len(columns)]):
         ax.text(-0.,1.0,l, fontsize=bigfs, fontdict={"weight":"bold"}, transform=ax.transAxes, va="bottom", ha="left")
-
-fig1.suptitle(f"Two-dimensional representations of Aggregate Political Maps (wave {w})")
+fig1.suptitle(f"Two-dimensional representations of aggregate political maps (wave {w})")
 fig1.tight_layout(h_pad=0.02, w_pad=1)
 plt.savefig(f"figs/fig_MDS2D_maps_w{w}_LR{len(labels)}_allDots.png", dpi=600)
 ref_coordsLR = ref_coords.copy()
