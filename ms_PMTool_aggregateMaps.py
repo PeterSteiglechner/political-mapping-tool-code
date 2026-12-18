@@ -17,8 +17,11 @@ from matplotlib.patches import Ellipse
 from scipy.spatial import ConvexHull
 
 
-bigfs, smallfs, tinyfs = 9, 7, 6
-plt.rcParams.update({"font.size": smallfs, "figure.figsize": (16/2.54, 9/2.54)})
+
+hugefs, bigfs, smallfs, tinyfs = 11, 9,8,7
+
+plt.rcParams.update({"font.size":bigfs})
+plt.rcParams.update({"figure.figsize": (16/2.54, 9/2.54)})
 plt.rcParams.update({"xtick.labelsize":smallfs})
 plt.rcParams.update({"ytick.labelsize":smallfs})
 
@@ -66,10 +69,6 @@ df_diff["lr_label"] = (
     ["lr_label"].values
 )
 
-is_party1 = df_diff.dot1.isin(partiesVars)
-is_party2 = df_diff.dot2.isin(partiesVars)
-is_self1 = df_diff.dot1 == "self"
-
 pattern = r"^reference\d+$"
 no_ref = df_diff[~(df_diff.dot1.str.match(pattern) | df_diff.dot2.str.match(pattern))]
 meta = df_diff[["id", "wave", "party_close", "lr", "lr_label"]].drop_duplicates(["id", "wave"])
@@ -81,6 +80,10 @@ cols = ["id", "wave", "dot1", "dot2", "party_close", "lr", "lr_label", "pixel_di
 df_diff = pd.concat([no_ref[cols], cent[cols]], ignore_index=True)
 selectedDots = ["self"] + partiesVars + ["avg. contact"]
 
+
+is_party1 = df_diff.dot1.isin(partiesVars)
+is_party2 = df_diff.dot2.isin(partiesVars)
+is_self1 = df_diff.dot1 == "self"
 
 #%%
 # base.loc[base.dot1.isin(partiesVars)][["dot1", "dot2", "pairwise_dissimilarity"]].dropna().groupby(["dot1", "dot2"])["pairwise_dissimilarity"].count().sort_values()
@@ -253,13 +256,14 @@ for col, title, g, incldots in [columns[1],columns[0],columns[2]]:
         # else: plot_3d(coords, dots, ax)
         if row == 0:
             bbcol = cmapLR[g] 
-            axtitle = title+("\n" if len(labels)==5 else " ") + fr"($n={len(sub.id.unique())}$)" if not "pairwise" in title else title
-            ax.set_title(axtitle, fontsize=smallfs, fontweight="bold", bbox=dict(facecolor=bbcol, edgecolor=None, boxstyle="round,pad=0.1", alpha=0.3 ))
+            axtitle = title+("\n" if len(labels)==5 else " ") if not "pairwise" in title else title
+            ax.set_title(axtitle, fontsize=bigfs, fontweight="bold", bbox=dict(facecolor=bbcol, edgecolor=None, boxstyle="round,pad=0.1", alpha=0.3 ))
+            ax.text(1,1.02, fr"($n={len(sub.id.unique())}$)", fontsize=smallfs, fontweight="normal", ha="right", va="bottom", transform = ax.transAxes)
         axes.append(ax)
 axes = [axes[1], axes[0], axes[2]]
 for ax, l in zip(axes[::(len(dims))], string.ascii_uppercase[:len(columns)]):
-        ax.text(-0.,1.0,l, fontsize=bigfs, fontdict={"weight":"bold"}, transform=ax.transAxes, va="bottom", ha="left")
-fig1.suptitle(f"Two-dimensional representations of aggregate political maps (wave {w})")
+        ax.text(0.02,0.98,l, fontsize=hugefs, fontdict={"weight":"bold"}, transform=ax.transAxes, va="top", ha="left")
+fig1.suptitle(f"Two-dimensional representations of aggregate political maps (wave {w})", fontsize=bigfs)
 fig1.tight_layout(h_pad=0.02, w_pad=1)
 plt.savefig(f"figs/fig_MDS2D_maps_w{w}_LR{len(labels)}_allDots.png", dpi=600)
 ref_coordsLR = ref_coords.copy()
@@ -358,3 +362,49 @@ ax.set_xlabel("dimensions"); ax.set_ylabel("Kruskal stress-1"); ax.legend()
 
 # 
 #%%
+base = df_diff.loc[is_self1].copy()
+
+sub = (
+    df_diff.loc[is_self1 & is_party2]
+    .groupby(["wave", "id", "dot2"], as_index=False)["pixel_dist"]
+    .first()
+)
+
+sub["rank"] = sub.groupby(["wave", "id"])["pixel_dist"].rank(
+    method="first", ascending=True
+)
+
+voters = (
+    sub[["wave", "id", "dot2", "rank"]]
+    .query("rank in [1, 2]")
+    .pivot(index=["wave", "id"], columns="rank", values="dot2")
+    .rename(columns={1: "nearest_voter", 2: "second_nearest_voter"})
+    .reset_index()
+)
+
+# Attach the actual pixel_dist for each respondent's nearest & 2nd-nearest voter
+dist_lookup = (
+    base.groupby(["wave", "id", "dot2"], as_index=False)["pixel_dist"]
+    .first()  # or .mean() if duplicates exist
+)
+
+w1 = base.loc[base["wave"] == 1, ["wave", "id", "lr_label"]].drop_duplicates(["wave", "id"])
+w1 = w1.merge(voters, on=["wave", "id"], how="left")
+
+for col in ["nearest_voter", "second_nearest_voter"]:
+    merged = w1.merge(
+        dist_lookup,
+        left_on=["wave", "id", col],
+        right_on=["wave", "id", "dot2"],
+        how="left",
+    )
+    print(f"(overall) {col} distance:\n", merged["pixel_dist"].describe()[["mean", "std"]].round(2).to_dict())
+    # print(f"(by lr) {col} distance:\n", merged.groupby("lr_label")["pixel_dist"].describe()[["mean", "std"]].round(2).to_markdown())
+
+is_avgcont = df_diff["dot2"]=="avg. contact"
+avg_w1 = df_diff.loc[(df_diff["wave"] == 1) & is_self1 & is_avgcont]
+print("(overall) avg contact distance:\n", avg_w1["pixel_dist"].describe()[["mean", "std"]].round(2).to_dict())
+# print("(by lr) avg contact distance:\n", avg_w1.groupby("lr_label")["pixel_dist"].describe()[["mean", "std"]].round(2).to_markdown())
+
+
+# %%

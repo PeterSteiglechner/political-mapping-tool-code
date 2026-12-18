@@ -55,27 +55,48 @@ saved figure  figs/reliability_both.png
 
 == raw (n=986) ==
 own profile is the best match: 34 of 986 participants (0.034; chance 0.001)
-within r: 0.426  95% CI [0.399, 0.454]
-between r: 0.096  95% CI [0.089, 0.101]
+within r (fisher): 0.426  95% CI [0.399, 0.454]
+between r (fisher): 0.096  95% CI [0.089, 0.101]
+within r (raw): 0.341  95% CI [0.321, 0.364]
+between r (raw): 0.083  95% CI [0.077, 0.088]
 difference (z): 0.359  95% CI [0.328, 0.393]
 percentile rank: 0.730  95% CI [0.712, 0.748]
 top-1 accuracy: 0.034  95% CI [0.024, 0.047]
 
 == center_pairs (n=986) ==
 own profile is the best match: 35 of 986 participants (0.035; chance 0.001)
-within r: 0.376  95% CI [0.350, 0.404]
-between r: 0.006  95% CI [0.005, 0.006]
+within r (fisher): 0.376  95% CI [0.350, 0.404]
+between r (fisher): 0.006  95% CI [0.005, 0.006]
+within r (raw): 0.304  95% CI [0.284, 0.326]
+between r (raw): 0.001  95% CI [0.000, 0.001]
 difference (z): 0.390  95% CI [0.360, 0.423]
 percentile rank: 0.749  95% CI [0.733, 0.766]
 top-1 accuracy: 0.035  95% CI [0.025, 0.048]
+986
+971210
+0.2586543203418333 [0.24309678 0.27860324]
 ###########################
 # Time between waves
 ###########################
 
 
 delay between waves (days): median=21, range=13-117
-delay <=28d (n=713): r self-voter = 0.64, r voter-voter = 0.41
-delay >28d (n=273): r self-voter = 0.58, r voter-voter = 0.37
+time between waves (=delay) in [0 days, 15 days)
+	 n=95: 
+	r self-voter = 0.66,
+	r voter-voter = 0.42
+time between waves (=delay) in [15 days, 29 days)
+	 n=618: 
+	r self-voter = 0.64,
+	r voter-voter = 0.41
+time between waves (=delay) in [29 days, 57 days)
+	 n=106: 
+	r self-voter = 0.57,
+	r voter-voter = 0.34
+time between waves (=delay) in [57 days, inf days)
+	 n=167: 
+	r self-voter = 0.59,
+	r voter-voter = 0.39
 ###########################
 # Consistency 
 ###########################

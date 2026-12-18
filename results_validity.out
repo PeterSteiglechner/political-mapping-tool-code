@@ -8,11 +8,10 @@ pixel_dist range (min, 99%, max): 0.0 0.771 0.945
 ###########################
 
 $r_{\rm all}=0.48$
-$r(d_{S,v}, \delta_{S,v})=0.61$
-$r({\overline{d_{vw}}, \overline{\delta_{vw}}})=0.78$
+$r=0.78$
 $r=0.57$
 $r=0.77$
-saved figure:  figs/correlation_pairwiseD_side_by_side.png
+saved figure:  figs/validity_concurrent_2x2.png
 ### validity for correlation pixel_dist--pairwise_dissimilarity (wave 1 ) ### 
 - correlation all pairs pixel_dist vs. pairwise_dissimilarity =0.48; 95% CI = [0.47, 0.49]
 - correlation SV pixel_dist vs. pairwise_dissimilarity =0.61; 95% CI = [0.59, 0.63]
@@ -30,11 +29,7 @@ map distance ~ dissimilarity, wave 1, 16 random pairs only {'r': 0.496, 'ci95': 
 self-voter distance ~ aversion, wave 2: {'r': 0.749, 'ci95': (0.728, 0.769), 'share_positive': 0.918, 'n_participants': 994}
 comparison figure dissimilarity wave 1 and wave 2:
 $r_{\rm all}=0.48$
-$r(d_{S,v}, \delta_{S,v})=0.61$
-$r({\overline{d_{vw}}, \overline{\delta_{vw}}})=0.78$
 $r_{\rm all}=0.50$
-$r(d_{S,v}, \delta_{S,v})=0.59$
-$r({\overline{d_{vw}}, \overline{\delta_{vw}}})=0.83$
 saved figure:  figs/correlation_pairwiseD_wave1vswave2.png
 ###########################
 # Concurrent Validity 2: Distributions only 
@@ -175,24 +170,24 @@ wave 1
 \toprule
 question & group1 & group2 & mean1 & mean2 & mean diff. [CI] & Cohen's $d$ [CI] \\
 \midrule
+migrant rights & left & moderate & 0.36 & 0.27 & 0.09 [0.04, 0.13] & 0.34 [0.17, 0.50] \\
+migrant rights & left & right & 0.36 & 0.34 & 0.02 [$-$0.03, 0.06] & 0.07 [$-$0.10, 0.23] \\
+migrant rights & moderate & right & 0.27 & 0.34 & $-$0.07 [$-$0.11, $-$0.03] & $-$0.26 [$-$0.43, $-$0.09] \\
 climate concern & left & moderate & 0.38 & 0.28 & 0.10 [0.05, 0.14] & 0.37 [0.20, 0.53] \\
 climate concern & left & right & 0.38 & 0.28 & 0.10 [0.06, 0.15] & 0.37 [0.21, 0.54] \\
 climate concern & moderate & right & 0.28 & 0.28 & 0.00 [$-$0.04, 0.05] & 0.01 [$-$0.16, 0.17] \\
 gay marriage & left & moderate & 0.38 & 0.26 & 0.12 [0.08, 0.17] & 0.46 [0.29, 0.62] \\
 gay marriage & left & right & 0.38 & 0.23 & 0.15 [0.11, 0.19] & 0.56 [0.40, 0.73] \\
 gay marriage & moderate & right & 0.26 & 0.23 & 0.03 [$-$0.02, 0.07] & 0.10 [$-$0.06, 0.27] \\
-migrant rights & left & moderate & 0.36 & 0.27 & 0.09 [0.04, 0.13] & 0.34 [0.17, 0.50] \\
-migrant rights & left & right & 0.36 & 0.34 & 0.02 [$-$0.03, 0.06] & 0.07 [$-$0.10, 0.23] \\
-migrant rights & moderate & right & 0.27 & 0.34 & $-$0.07 [$-$0.11, $-$0.03] & $-$0.26 [$-$0.43, $-$0.09] \\
 economic inequality & left & moderate & 0.30 & 0.22 & 0.08 [0.04, 0.12] & 0.31 [0.14, 0.48] \\
 economic inequality & left & right & 0.30 & 0.23 & 0.07 [0.03, 0.12] & 0.30 [0.13, 0.46] \\
 economic inequality & moderate & right & 0.22 & 0.23 & $-$0.01 [$-$0.05, 0.04] & $-$0.02 [$-$0.19, 0.15] \\
-digital regulation & left & moderate & 0.21 & 0.19 & 0.03 [$-$0.01, 0.07] & 0.11 [$-$0.05, 0.28] \\
-digital regulation & left & right & 0.21 & 0.20 & 0.01 [$-$0.03, 0.05] & 0.04 [$-$0.12, 0.21] \\
-digital regulation & moderate & right & 0.19 & 0.20 & $-$0.02 [$-$0.06, 0.03] & $-$0.07 [$-$0.23, 0.10] \\
 recognition East Germans & left & moderate & 0.20 & 0.22 & $-$0.02 [$-$0.05, 0.02] & $-$0.07 [$-$0.23, 0.10] \\
 recognition East Germans & left & right & 0.20 & 0.23 & $-$0.02 [$-$0.06, 0.02] & $-$0.09 [$-$0.26, 0.07] \\
 recognition East Germans & moderate & right & 0.22 & 0.23 & $-$0.01 [$-$0.05, 0.04] & $-$0.03 [$-$0.19, 0.14] \\
+digital regulation & left & moderate & 0.21 & 0.19 & 0.03 [$-$0.01, 0.07] & 0.11 [$-$0.05, 0.28] \\
+digital regulation & left & right & 0.21 & 0.20 & 0.01 [$-$0.03, 0.05] & 0.04 [$-$0.12, 0.21] \\
+digital regulation & moderate & right & 0.19 & 0.20 & $-$0.02 [$-$0.06, 0.03] & $-$0.07 [$-$0.23, 0.10] \\
 \bottomrule
 \end{tabular}
 
@@ -201,29 +196,29 @@ wave 2
 \toprule
 question & group1 & group2 & mean1 & mean2 & mean diff. [CI] & Cohen's $d$ [CI] \\
 \midrule
+migrant rights & left & moderate & 0.37 & 0.31 & 0.07 [0.02, 0.12] & 0.25 [0.06, 0.44] \\
+migrant rights & left & right & 0.37 & 0.33 & 0.05 [$-$0.01, 0.10] & 0.16 [$-$0.02, 0.35] \\
+migrant rights & moderate & right & 0.31 & 0.33 & $-$0.02 [$-$0.07, 0.03] & $-$0.08 [$-$0.26, 0.11] \\
 climate concern & left & moderate & 0.41 & 0.28 & 0.13 [0.08, 0.18] & 0.49 [0.30, 0.68] \\
 climate concern & left & right & 0.41 & 0.29 & 0.12 [0.07, 0.17] & 0.45 [0.27, 0.64] \\
 climate concern & moderate & right & 0.28 & 0.29 & $-$0.01 [$-$0.06, 0.04] & $-$0.04 [$-$0.22, 0.15] \\
 gay marriage & left & moderate & 0.38 & 0.27 & 0.11 [0.06, 0.15] & 0.40 [0.21, 0.59] \\
 gay marriage & left & right & 0.38 & 0.24 & 0.14 [0.09, 0.19] & 0.53 [0.34, 0.72] \\
 gay marriage & moderate & right & 0.27 & 0.24 & 0.03 [$-$0.01, 0.08] & 0.13 [$-$0.06, 0.32] \\
-migrant rights & left & moderate & 0.37 & 0.31 & 0.07 [0.02, 0.12] & 0.25 [0.06, 0.44] \\
-migrant rights & left & right & 0.37 & 0.33 & 0.05 [$-$0.01, 0.10] & 0.16 [$-$0.02, 0.35] \\
-migrant rights & moderate & right & 0.31 & 0.33 & $-$0.02 [$-$0.07, 0.03] & $-$0.08 [$-$0.26, 0.11] \\
 economic inequality & left & moderate & 0.31 & 0.25 & 0.07 [0.02, 0.12] & 0.27 [0.08, 0.46] \\
 economic inequality & left & right & 0.31 & 0.21 & 0.10 [0.05, 0.15] & 0.39 [0.21, 0.58] \\
 economic inequality & moderate & right & 0.25 & 0.21 & 0.03 [$-$0.02, 0.08] & 0.13 [$-$0.06, 0.31] \\
-digital regulation & left & moderate & 0.23 & 0.20 & 0.03 [$-$0.01, 0.08] & 0.13 [$-$0.06, 0.31] \\
-digital regulation & left & right & 0.23 & 0.20 & 0.03 [$-$0.01, 0.08] & 0.13 [$-$0.05, 0.32] \\
-digital regulation & moderate & right & 0.20 & 0.20 & 0.00 [$-$0.05, 0.05] & 0.01 [$-$0.18, 0.19] \\
 recognition East Germans & left & moderate & 0.24 & 0.24 & $-$0.00 [$-$0.04, 0.04] & $-$0.00 [$-$0.19, 0.19] \\
 recognition East Germans & left & right & 0.24 & 0.21 & 0.02 [$-$0.02, 0.06] & 0.10 [$-$0.09, 0.28] \\
 recognition East Germans & moderate & right & 0.24 & 0.21 & 0.02 [$-$0.02, 0.07] & 0.09 [$-$0.09, 0.28] \\
+digital regulation & left & moderate & 0.23 & 0.20 & 0.03 [$-$0.01, 0.08] & 0.13 [$-$0.06, 0.31] \\
+digital regulation & left & right & 0.23 & 0.20 & 0.03 [$-$0.01, 0.08] & 0.13 [$-$0.05, 0.32] \\
+digital regulation & moderate & right & 0.20 & 0.20 & 0.00 [$-$0.05, 0.05] & 0.01 [$-$0.18, 0.19] \\
 \bottomrule
 \end{tabular}
 
 ###########################
-# External Validity: Issue-Distance Association by Affiliation 
+# External Validity: Issue-Distance Association by Support 
 ###########################
 
 saved figure  figs/issue_weights_party_w1.png
@@ -236,20 +231,20 @@ linear mixed-effect model for each issue $q$$(\alpha_q)_{n} = \beta_0 +\beta \cd
 
 \begin{tabular}{lccc}
 issue & $\beta_0$ (mean and SE) & $\beta$ (mean and SE) & $p(|\beta|>0)$ \\ \hline
+migrant rights & $0.37$ ($\pm 0.02$) & $-0.10$ ($\pm 0.03$) & $0.002$ ** \\
 climate concern & $0.43$ ($\pm 0.02$) & $-0.23$ ($\pm 0.03$) & $<0.001$ *** \\
 gay marriage & $0.43$ ($\pm 0.02$) & $-0.29$ ($\pm 0.03$) & $<0.001$ *** \\
-migrant rights & $0.37$ ($\pm 0.02$) & $-0.10$ ($\pm 0.03$) & $0.002$ ** \\
 economic inequality & $0.34$ ($\pm 0.02$) & $-0.18$ ($\pm 0.03$) & $<0.001$ *** \\
-digital regulation & $0.21$ ($\pm 0.02$) & $-0.02$ ($\pm 0.03$) & $0.389$  \\
 East Germans' recognition & $0.22$ ($\pm 0.01$) & $-0.01$ ($\pm 0.03$) & $0.830$  \\
+digital regulation & $0.21$ ($\pm 0.02$) & $-0.02$ ($\pm 0.03$) & $0.389$  \\
 \end{tabular}
 
+  migrant rights               wave p=0.20 R2=0.01/0.53 converged=True
   climate concern              wave p=0.07 R2=0.03/0.57 converged=True
   gay marriage                 wave p=0.63 R2=0.05/0.53 converged=True
-  migrant rights               wave p=0.20 R2=0.01/0.53 converged=True
   economic inequality          wave p=0.55 R2=0.02/0.47 converged=True
-  digital regulation           wave p=0.58 R2=0.00/0.39 converged=True
   East Germans' recognition    wave p=0.15 R2=0.00/0.40 converged=True
+  digital regulation           wave p=0.58 R2=0.00/0.39 converged=True
 joint model with interaction effects
 \begin{equation}
     \alpha_{n,q} = \beta_0 + \beta_1 \, \mathrm{lr}_n + \sum_{q' \neq q_\mathrm{ref}} \beta_{q'} \, \mathbb{I}[q=q'] + \sum_{q' \neq q_\mathrm{ref}} \beta_{\mathrm{lr}\times q'} \, \mathrm{lr}_n \, \mathbb{I}[q=q'] + \beta_\mathrm{wave} \, \mathbb{I}[\mathrm{wave}=2] + u_n + \epsilon_{n,q},
@@ -276,21 +271,21 @@ migrant rights $\times$ lr & -0.07 & 0.03 & 0.016 * \\
 Interaction test: LRT chi2(5) = 187.97, p = <0.001; N obs = 13557, N participants = 1278
 \begin{tabular}{lcccccc}
 \toprule
- & \shortstack{climate\\concern} & \shortstack{gay\\marriage} & \shortstack{migrant\\rights} & \shortstack{economic\\inequality} & \shortstack{digital\\regulation} & \shortstack{East German\\recognition} \\
+ & \shortstack{migrant\\rights} & \shortstack{climate\\concern} & \shortstack{gay\\marriage} & \shortstack{economic\\inequality} & \shortstack{East German\\recognition} & \shortstack{digital\\regulation} \\
 \midrule
-Intercept (no party) & 0.28 (0.02) & 0.26 (0.02) & 0.31 (0.02) & 0.24 (0.01) & 0.20 (0.01) & 0.22 (0.01) \\
+Intercept (no party) & 0.31 (0.02) & 0.28 (0.02) & 0.26 (0.02) & 0.24 (0.01) & 0.22 (0.01) & 0.20 (0.01) \\
 \midrule
-AfD & 0.06 (0.02)$^\dagger$ & 0.00 (0.02) & 0.07 (0.02)$^{*}$ & 0.03 (0.02) & 0.04 (0.02)$^\dagger$ & 0.04 (0.02)$^\dagger$ \\
-BSW & 0.01 (0.04) & $-$0.05 (0.03) & $-$0.05 (0.04) & $-$0.02 (0.03) & $-$0.06 (0.03) & $-$0.04 (0.03) \\
-CDU/CSU & $-$0.04 (0.02)$^\dagger$ & $-$0.03 (0.02) & $-$0.04 (0.02) & $-$0.04 (0.02)$^\dagger$ & $-$0.04 (0.02)$^\dagger$ & $-$0.01 (0.02) \\
-FDP & $-$0.02 (0.04) & $-$0.03 (0.04) & 0.02 (0.04) & $-$0.03 (0.03) & $-$0.07 (0.03)$^\dagger$ & 0.02 (0.03) \\
-Green Party & 0.16 (0.02)$^{***}$ & 0.16 (0.02)$^{***}$ & 0.09 (0.02)$^{**}$ & 0.08 (0.02)$^{**}$ & 0.05 (0.02)$^\dagger$ & 0.03 (0.02) \\
-Left Party & 0.15 (0.03)$^{***}$ & 0.16 (0.03)$^{***}$ & 0.11 (0.03)$^{**}$ & 0.12 (0.03)$^{***}$ & 0.01 (0.03) & $-$0.02 (0.02) \\
-Other party & $-$0.01 (0.04) & $-$0.03 (0.04) & $-$0.04 (0.04) & 0.00 (0.04) & $-$0.06 (0.04) & $-$0.08 (0.04)$^\dagger$ \\
-Refuse/No answer & 0.05 (0.05) & 0.03 (0.05) & 0.00 (0.05) & 0.05 (0.04) & 0.10 (0.04)$^\dagger$ & $-$0.01 (0.04) \\
-SPD & 0.01 (0.02) & 0.02 (0.02) & $-$0.05 (0.02)$^\dagger$ & 0.00 (0.02) & $-$0.02 (0.02) & $-$0.04 (0.02) \\
+AfD & 0.07 (0.02)$^{*}$ & 0.06 (0.02)$^\dagger$ & 0.00 (0.02) & 0.03 (0.02) & 0.04 (0.02)$^\dagger$ & 0.04 (0.02)$^\dagger$ \\
+BSW & $-$0.05 (0.04) & 0.01 (0.04) & $-$0.05 (0.03) & $-$0.02 (0.03) & $-$0.04 (0.03) & $-$0.06 (0.03) \\
+CDU/CSU & $-$0.04 (0.02) & $-$0.04 (0.02)$^\dagger$ & $-$0.03 (0.02) & $-$0.04 (0.02)$^\dagger$ & $-$0.01 (0.02) & $-$0.04 (0.02)$^\dagger$ \\
+FDP & 0.02 (0.04) & $-$0.02 (0.04) & $-$0.03 (0.04) & $-$0.03 (0.03) & 0.02 (0.03) & $-$0.07 (0.03)$^\dagger$ \\
+Green Party & 0.09 (0.02)$^{**}$ & 0.16 (0.02)$^{***}$ & 0.16 (0.02)$^{***}$ & 0.08 (0.02)$^{**}$ & 0.03 (0.02) & 0.05 (0.02)$^\dagger$ \\
+Left Party & 0.11 (0.03)$^{**}$ & 0.15 (0.03)$^{***}$ & 0.16 (0.03)$^{***}$ & 0.12 (0.03)$^{***}$ & $-$0.02 (0.02) & 0.01 (0.03) \\
+Other party & $-$0.04 (0.04) & $-$0.01 (0.04) & $-$0.03 (0.04) & 0.00 (0.04) & $-$0.08 (0.04)$^\dagger$ & $-$0.06 (0.04) \\
+Refuse/No answer & 0.00 (0.05) & 0.05 (0.05) & 0.03 (0.05) & 0.05 (0.04) & $-$0.01 (0.04) & 0.10 (0.04)$^\dagger$ \\
+SPD & $-$0.05 (0.02)$^\dagger$ & 0.01 (0.02) & 0.02 (0.02) & 0.00 (0.02) & $-$0.04 (0.02) & $-$0.02 (0.02) \\
 \midrule
-wave 2 & 0.01 (0.01) & 0.00 (0.01) & 0.01 (0.01) & 0.00 (0.01) & 0.00 (0.01) & 0.01 (0.01) \\
+wave 2 & 0.01 (0.01) & 0.01 (0.01) & 0.00 (0.01) & 0.00 (0.01) & 0.01 (0.01) & 0.00 (0.01) \\
 \bottomrule
 \end{tabular}
 

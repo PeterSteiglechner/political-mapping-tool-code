@@ -28,8 +28,8 @@ except ImportError:
 
 from consts import *
 
-bigfs, smallfs, tinyfs = 9, 7,6
-plt.rcParams.update({"font.size": smallfs, "figure.figsize": (16 / 2.54, 9 / 2.54)})
+hugefs, bigfs, smallfs, tinyfs = 11, 9,8,7
+plt.rcParams.update({"font.size": bigfs, "figure.figsize": (16 / 2.54, 9 / 2.54)})
 plt.rcParams.update({"xtick.labelsize":smallfs})
 plt.rcParams.update({"ytick.labelsize":smallfs})
 
@@ -157,14 +157,14 @@ for ax, d, title, grid, letter in zip(
     ax.plot([0, lim], [0, lim], ls="--", c="k", lw=1)
     ax.set_aspect("equal")
     ax.set_xticks([0, 0.5, 1]); ax.set_yticks([0, 0.5, 1])
-    ax.set_xlabel("wave 1 map distance", fontsize=smallfs)
-    ax.set_title(title, x=0.5, ha="center", y=0.92, va="top", fontsize=smallfs)
-    ax.text(0.5,0.88, r"$d_n(S,v)$ with $v\in V$" if 'self' in title else r"$d_n(v,w)$ with $v,w\in V$", va="top", ha="center", fontsize=tinyfs)
+    ax.set_xlabel("wave 1 map distance")
+    ax.set_title(title, x=0.5, ha="center", y=0.92, va="top")
+    ax.text(0.48,0.85, r"$d_n(S,v)$ with $v\in V$" if 'self' in title else r"$d_n(v,w)$ with $v,w\in V$", va="top", ha="center", fontsize=tinyfs)
     ax.text(0.95, 0.05, fr"$r={pearson_r_acrossWave(d):.2f}$",
-            ha="right", va="bottom", transform=ax.transAxes, fontsize=smallfs)
-    ax.text(0.025, 0.975, letter, fontsize=bigfs, weight="bold",
+            ha="right", va="bottom", transform=ax.transAxes)
+    ax.text(0.025, 0.975, letter, fontsize=hugefs, weight="bold",
             ha="left", va="top", transform=ax.transAxes)
-axs[0].set_ylabel(r"wave 2 map distance", fontsize=smallfs)
+axs[0].set_ylabel(r"wave 2 map distance")
 # axs[1].set_ylabel(r"wave 2 map distance $d_n(v,w)$ with $v,w\in V$")
 
 fig.subplots_adjust(right=0.87, top=0.87, bottom=0.2, left=0.1)

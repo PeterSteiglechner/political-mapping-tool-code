@@ -31,8 +31,8 @@ try:
 except ImportError:
     display = print
 
-bigfs, smallfs, tinyfs = 9, 7, 6
-plt.rcParams.update({"font.size": smallfs, "figure.figsize": (16 / 2.54, 9 / 2.54),
+hugefs, bigfs, smallfs, tinyfs = 11, 9,8,7
+plt.rcParams.update({"font.size": bigfs, "figure.figsize": (16 / 2.54, 9 / 2.54),
                      "xtick.labelsize": smallfs, "ytick.labelsize": smallfs})
 
 
@@ -93,24 +93,24 @@ def joint_panel(subfig, data, x, y, xlim=(-0.05, 1.05), ylim=(-0.05, 1.05), rati
 
     pw = y =="pairwise_dissimilarity"
     pw_avg = y =="avg_pairwise_dissimilarity"
-    colors = {"pairwise_dissimilarity": "cornflowerblue", "avg_pairwise_dissimilarity":'tomato', "voter_dislike": "#3CB371"}
+    colors = {"pairwise_dissimilarity": "k", "voter_dislike": "tomato"}
+    colors["avg_pairwise_dissimilarity"] = "k"#colors["pairwise_dissimilarity"]
     # vv = data.dot1.isin(partiesVars) & data.dot2.isin(partiesVars)
-    maincol = colors[y] if "pixel_dist" in x else mpl.colors.to_hex((np.array(mpl.colors.to_rgb("cornflowerblue")) + np.array(mpl.colors.to_rgb("#3CB371")))/2)
-    print(maincol) 
+    maincol = "k"#colors[y] #if "pixel_dist" in x else mpl.colors.to_hex((np.array(mpl.colors.to_rgb("cornflowerblue")) + np.array(mpl.colors.to_rgb("tomato")))/2)
     sns.regplot(data=data, x=x, y=y, ax=ax, ci=95,
                 line_kws=dict(color="k", linewidth=2, linestyle="--"),
-                scatter_kws=dict(marker="o", edgecolor="none", s=1.5 if pw else 2, alpha=0.1 if pw else 0.3, color=maincol))
+                scatter_kws=dict(marker="o", edgecolor="none", s=2, alpha=0.15 if "pix" in x else 0.4, color=maincol))
     corr = data[[x, y]].corr().iloc[0, 1]
     if pw:
         sv = (data.dot1 == "self") & data.dot2.isin(partiesVars)
         sns.regplot(data.loc[sv], x=x, y=y, ax=ax, ci=95,
-                    scatter_kws=dict(marker="o", edgecolor="none", s=2, alpha=0.4, color=colors["voter_dislike"]),
+                    scatter_kws=dict(marker="o", edgecolor="none", s=2, alpha=0.6, color=colors["voter_dislike"]),
                     line_kws=dict(color=colors["voter_dislike"], linewidth=2, linestyle="--"))
         corrS = data.loc[sv, [x, y]].corr().iloc[0, 1]
         # grp = data.loc[vv].groupby(["dot1", "dot2"])[[x, y]].mean()
         # corrV = grp[[x, y]].corr().iloc[0, 1]
     if pw_avg:
-        sns.scatterplot(data, x=x, y=y, ax=ax, color=maincol, s=10, alpha=0.7, legend=False, zorder=5, marker="s")
+        sns.scatterplot(data, x=x, y=y, ax=ax, color=maincol, s=10, alpha=0.8, legend=False, zorder=5, marker="s")
 
     ax.set_aspect("equal"); ax.set_xlim(xlim); ax.set_ylim(ylim)
     if "avg" not in y:
@@ -125,19 +125,19 @@ def joint_panel(subfig, data, x, y, xlim=(-0.05, 1.05), ylim=(-0.05, 1.05), rati
 
     waves = ' & '.join(data.wave.unique().astype(str))
     texcol = lambda col: np.clip(np.array(mpl.colors.to_rgb(col)), 0,1)
-    ax.set_xlabel(r"map distance $d_n(i,j)$" if "pixel_dist"==x else
-                  (r"avg. voter-voter distance $\overline{d_n}(v,w)$" if pw_avg else
-                  r"pairwise dissimilarity $\delta_n(i,j)$" if "pairw" in x else x))
     props = dict(boxstyle='round', facecolor='white', alpha=0.8, pad=0, edgecolor="none")
     if pw: 
-        ax.text(0.975, 0.23 if pw else 0.12, fr"$r{r'_{\rm all}' if pw else ''}={corr:.2f}$", ha="right", fontsize=smallfs, bbox=props)
-        ax.text(0.975, 0.13, r"$r_{S,v}"+fr"={corrS:.2f}$", ha="right", fontsize=smallfs, color=texcol(colors["voter_dislike"]), bbox=props)
-        ax.set_ylabel("pairwise dissimilarity $\delta_n(i,j)$")
+        ax.set_xlabel(r"map distance $d_n(i,j)$")
+        ax.text(0.975, 0.23 if pw else 0.12, fr"$r{r'_{\rm all}' if pw else ''}={corr:.2f}$", ha="right", fontsize=bigfs, bbox=props)
+        ax.text(0.975, 0.13, r"$r_{S,v}"+fr"={corrS:.2f}$", ha="right", fontsize=bigfs, color=colors["voter_dislike"], bbox=props)
+        ax.set_ylabel(r"pairwise dissimilarity $\delta_n(i,j)$")
     elif pw_avg: 
-        ax.text(0.975, 0.12, r"$r="+rf"{corr:.2f}$", ha="right", fontsize=smallfs, color=texcol(maincol), bbox=props)
-        ax.set_ylabel("avg. voter-voter\ndissimilarity $\delta_n(v,w)$")
+        ax.set_xlabel(r"avg. voter-voter distance $\overline{d_n}(v,w)$")
+        ax.text(0.975, 0.12, r"$r="+rf"{corr:.2f}$", ha="right", fontsize=bigfs, color="k", bbox=props)
+        ax.set_ylabel(r"avg. voter-voter"+"\n"+r"dissimilarity $\delta_n(v,w)$")
     else:
-        ax.text(0.975,  0.12, fr"$r={corr:.2f}$", ha="right", fontsize=smallfs, bbox=props)
+        ax.set_xlabel(r"self-voter pairwise dissimilarity $\delta_n(S,v)$" if "pairw" in x else "self-voter map distance $d_n(S,v)$")
+        ax.text(0.975,  0.12, fr"$r={corr:.2f}$", ha="right", fontsize=bigfs, bbox=props)
         ax.set_ylabel(r"voter aversion $a_n(v)$")
     ax.text(0.975, 0.01, f"(wave {waves})", va="bottom", ha="right", fontsize=tinyfs, bbox=props)
     return ax
@@ -150,8 +150,8 @@ dw2pairlike = df_diff.loc[df_diff.wave == 2].dropna(subset=["voter_dislike", "pa
 vv = dw1.dot1.isin(partiesVars) & dw1.dot2.isin(partiesVars)
 dw1_avg = dw1.loc[vv].groupby(["dot1", "dot2", "wave"])[["pixel_dist", "pairwise_dissimilarity"]].mean().rename(columns={c: "avg_"+c for c in ["pixel_dist", "pairwise_dissimilarity"]}).reset_index()
 
-fig = plt.figure(figsize=(10/2.54, 9./2.54))
-subfigs = fig.subfigures(2, 2, wspace=0.01, hspace=0.1)
+fig = plt.figure(figsize=(16/2.54, 11./2.54))
+subfigs = fig.subfigures(2, 2, wspace=0.01, hspace=0.05)
 subfigs = subfigs.flatten()
 joint_panel(subfigs[0], dw1, "pixel_dist", "pairwise_dissimilarity")      # wave 1 only
 joint_panel(subfigs[1], dw1_avg, "avg_pixel_dist", "avg_pairwise_dissimilarity")      # wave 1 only
@@ -163,7 +163,6 @@ for sf, l in zip(subfigs, string.ascii_uppercase):
     a.text(-0.075, 1.05, l, fontsize=bigfs, fontweight="bold", transform=a.transAxes, va="bottom", ha="left")
 fig.savefig("figs/validity_concurrent_2x2.png", dpi=600)
 print("saved figure: ", "figs/validity_concurrent_2x2.png" )
-
 #%%
 seed = 1
 n_boot = 100
@@ -351,23 +350,23 @@ dist_matrix_sd =  mat(ref1, "pixel_dist_z", "std")
 names = [partyShort[p] for p in partiesVars]
 vm = 1.5
 fig, (ax2, ax1) = plt.subplots(1, 2, figsize=(18/2.54, 6.5/2.54))
-sns.heatmap(dislike_matrix.loc[names, names], annot=True, fmt=".1f", annot_kws={"fontsize": tinyfs}, cmap="coolwarm_r",
-            cbar_kws={"label": "average aversion\n" + r"$\langle a_n(v)\rangle_{\{n \, | \, \pi_n=x\}}$ (z-score)"},
+sns.heatmap(dislike_matrix.loc[names, names], annot=True, fmt=".1f", annot_kws={"fontsize": tinyfs}, cmap="coolwarm_r", cbar=False,
+            # cbar_kws={"label": "voter aversion" + r"$\langle a_n(v)\rangle_{\{n \, | \, \pi_n=x\}}$ (z-score)"},
             ax=ax1, vmin=-vm, vmax=vm)
-sns.heatmap(dist_matrix.loc[names, names], annot=True, fmt=".1f", annot_kws={"fontsize": tinyfs}, cmap="coolwarm_r",
-            cbar_kws={"label": "average map distance\n" + r"$\langle d_n(S,v) \rangle_{\{n \, |\, \pi_n=x\}}$ (z-score)"},
+sns.heatmap(dist_matrix.loc[names, names], annot=True, fmt=".1f", annot_kws={"fontsize": tinyfs}, cmap="coolwarm_r",cbar=False,
             ax=ax2, vmin=-vm, vmax=vm)
 for ax in (ax1, ax2):
     ax.set_aspect("equal")
-    ax.set_ylabel("" if ax is ax1 else "evaluated voter $v$")
-    ax.set_xlabel(r"party support $\pi_n$")
+    ax.set_ylabel("" if ax is ax1 else "evaluated voter $v$", fontsize=bigfs)
+    ax.set_xlabel(r"party support $\pi_n$", fontsize=bigfs)
     ax.yaxis.set_tick_params(rotation=0)
-    ax.xaxis.set_ticklabels(ax.xaxis.get_ticklabels(), fontsize=tinyfs)
-ax2.set_title("map distance"); ax1.set_title("voter aversion")
+    ax.xaxis.set_ticklabels(ax.xaxis.get_ticklabels(), fontsize=smallfs)
+ax2.set_title("average self-voter map distance (z-score)", fontsize=bigfs); 
+ax1.set_title("average voter aversion (z-score)", fontsize=bigfs)
 fig.autofmt_xdate()
 for ax, l in zip([ax2, ax1], string.ascii_uppercase):
     ax.text(-0.33, 0.975, l, fontsize=bigfs, fontweight="bold", transform=ax.transAxes, va="top", ha="left")
-fig.subplots_adjust(left=0.08, top=0.93, bottom=0.24, right=0.95, wspace=0.3)
+fig.subplots_adjust(left=0.08, top=0.91, bottom=0.26, right=0.95, wspace=0.3)
 plt.savefig("figs/heatmapZ_dislikeAndDistance_partiesXvoters.png", dpi=600)
 
 print(f"Greens perceived by Left: {dist_matrix.loc['Green', 'Left']:.2f} (SD={dist_matrix_sd.loc['Green', 'Left']:.2f})",
@@ -522,7 +521,7 @@ def parse_positions(pos_json, peeps):
 
 def plot_map(ax, row, q):
     """Map positions coloured by perceived belief on q; index 0 (self) as X."""
-    pos = parse_positions(p_row.dotspos_string.iloc[0], peeps)
+    pos = parse_positions(row.dotspos_string.iloc[0], peeps)
     if q == "o":
         colors, style = list(colorsOrig), {}
     else:
@@ -538,7 +537,7 @@ uid, wave = 513, 1
 alphas = indiv_corr(df_diff.query("id == @uid and wave == @wave")).rename(dict(zip(op_cols, questions_sc)))
 p_row = df_p.query("id == @uid and wave == @wave")
 
-fig = plt.figure(figsize=(16/2.54, 8/2.54), layout="constrained")
+fig = plt.figure(figsize=(16/2.54, 7/2.54), layout="constrained")
 gs = fig.add_gridspec(1, 2, width_ratios=[1, 3])
 gl = gs[0].subgridspec(3, 1, height_ratios=[0.25, 1, 0.5])
 gr = gs[1].subgridspec(2, 3)
@@ -551,18 +550,18 @@ for q, ax in axs.items():
         ax.set_title("political map", fontsize=bigfs, ha="left", x=0.0)
         ax.set_xlabel(f"participant $n$, wave {wave}", fontsize=smallfs, x=0.0, ha="left")
     else:
-        ax.set_title(f"{labelMap[q]}\n$\\alpha_n={alphas[q]:.2f}$", fontsize=bigfs,
+        ax.set_title(f"{labelMap[q]}\n$\\alpha_n={alphas[q]:.2f}$", fontsize=smallfs,
                      bbox=dict(facecolor=cmapQuestions[q], alpha=0.3, edgecolor="none", pad=2))
 ax_cb = fig.add_subplot(gl[2]); ax_cb.axis("off")
 cax = ax_cb.inset_axes([0.0, 0.25, 1., 0.1])
-cbar = fig.colorbar(cm.ScalarMappable(norm=norm, cmap=cmap), cax=cax, orientation="horizontal", ticks=[-100, 0, 100])
+cbar = fig.colorbar(cm.ScalarMappable(norm=norm, cmap=cmap), cax=cax, orientation="horizontal", ticks=[-1, 0, 1])
 cbar.ax.set_xticklabels(["disagree", "", "agree"], fontsize=smallfs)
 cbar.ax.tick_params(length=3, width=1); cbar.outline.set_linewidth(1)
 cax.set_title("perceived beliefs", fontsize=smallfs)
 fig.text(0.1/3.65, 0.98, "issue-distance\n" + r"associations $\alpha_{n,q}$", fontsize=bigfs,
          ha="left", va="top", fontweight="bold")
 for ax, l in zip(axs.values(), string.ascii_uppercase):
-    ax.text(-0.075, 0.975, l, fontsize=bigfs, fontweight="bold", transform=ax.transAxes, va="top", ha="right")
+    ax.text(-0.075, 0.975, l, fontsize=hugefs, fontweight="bold", transform=ax.transAxes, va="top", ha="right")
 fig.savefig("figs/issue-distance-association-example.png", dpi=600)
 print("saved figure ", "figs/issue-distance-association-example.png")
 # %% 
@@ -580,20 +579,25 @@ hue_order = [f"{g}, wave {w}" for g in labels for w in (1, 2)]
 palette = {**{f"{g}, wave 1": cmapLR[g] for g in labels}, **{f"{g}, wave 2": lighten(cmapLR[g]) for g in labels}}
 
 for strip in (False, True):
-    fig, ax = plt.subplots(figsize=(16/2.54, 6/2.54))
+    fig, ax = plt.subplots(figsize=(16/2.54, 7/2.54))
     if strip:
         sns.stripplot(data=lr_plot, x="op_col", y="alpha", hue="grp_wave", hue_order=hue_order,
                       palette=palette, size=1, ax=ax, dodge=True, legend=False)
         sns.boxplot(data=lr_plot, x="op_col", y="alpha", hue="grp_wave", hue_order=hue_order,
                     palette=palette, ax=ax, fill=False, fliersize=0)
+        ax.legend(ncol=3, title=None, frameon=False)
     else:
         sns.barplot(data=lr_plot, x="op_col", y="alpha", hue="grp_wave", hue_order=hue_order, palette=palette,
                     errorbar=("ci", 95), err_kws={"linewidth": 0.8}, ax=ax)
         ax.legend(ncol=3, title=None, frameon=False)
     ax.axhline(0, color="k", lw=0.8); ax.set_xlabel("")
+    ax.set_ylim(0 if not strip else -0.4,0.6  if not strip else 1.4 )
+    ax.yaxis.set_major_formatter(mpl.ticker.FormatStrFormatter("%.1f"))
+    if strip: ax.set_yticks([y for y in ax.get_yticks() if y<=1])
     ax.set_ylabel("issue-distance association " + r"$\alpha_{n,q}$")
     ax.grid(axis="y"); plt.xticks(rotation=17, ha="right")
-    fig.subplots_adjust(right=0.99, top=0.99, left=(0.07 if not strip else 0.09), bottom=0.24)
+    # fig.subplots_adjust(right=0.97, top=0.99, left=(0.07 if not strip else 0.09), bottom=0.24)
+    fig.subplots_adjust(right=0.99, top=0.97, left=0.09, bottom=0.26)
     # fig.set_facecolor("pink")
     plt.savefig(f"figs/issue_weights_lr3_w12{'_strip' if strip else ''}.png", dpi=600)
     print("saved figure ", f"figs/issue_weights_lr3_w12{'_strip' if strip else ''}.png")
@@ -648,12 +652,14 @@ for w in [1,2]:
     sns.barplot(data=pw, x="op_col", y="alpha", hue="party_close", hue_order=partiesVars, palette=party_cmap,
                 errorbar=("ci", 95), err_kws={"linewidth": 0.8}, ax=ax)
     h, l = ax.get_legend_handles_labels()
-    ax.legend(h, [f"{x} ($n={n_per_party.get(x, 0)}$)" for x in l], ncol=4, title=None, frameon=False)
+    ax.set_ylim(0 ,0.75  )
+    ax.yaxis.set_major_formatter(mpl.ticker.FormatStrFormatter("%.1f"))
+    ax.legend(h, [f"{x} ($n={n_per_party.get(x, 0)}$)" for x in l], ncol=3, title=None, frameon=False)
     ax.axhline(0, color="k", lw=0.8); ax.set_xlabel("")
     ax.set_ylabel("issue-distance association " + r"$\alpha_{n,q}$")
     ax.grid(axis="y"); plt.xticks(rotation=17, ha="right")
-    ax.text(5, 0.42,f"(wave {w})", fontsize=smallfs, ha="left")
-    fig.subplots_adjust(right=0.99, top=0.99, left=0.07, bottom=0.24)
+    ax.text(4.9, 0.42,f"(wave {w})", fontsize=smallfs, ha="left")
+    fig.subplots_adjust(right=0.99, top=0.97, left=0.09, bottom=0.26)
     plt.savefig(f"figs/issue_weights_party_w{w}.png", dpi=600)
     print("saved figure ", f"figs/issue_weights_party_w{w}.png")
 

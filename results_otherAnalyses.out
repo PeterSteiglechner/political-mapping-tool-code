@@ -36,9 +36,12 @@ Refuse & NA & NA & $1.8\,\%$ & NA & NA \\
 \bottomrule
 \end{tabular}
 
-Cohen's Kappa: Party affiliation wave 1 and 2: 0.831
-Cohen's Kappa: Party affiliation wave 1 and vote intention: 0.895
+Cohen's Kappa: Party support wave 1 and 2: 0.831
+Cohen's Kappa: Party support wave 1 and vote intention: 0.895
 saved figure  figs/reliability_partyAffiliation.png
+people supporting the same party: 702
+ people supporting another party than in wave 1: 44
+ percentage: 0.94
 ###########################
 # Left-Right 
 ###########################
@@ -138,12 +141,12 @@ saved figure  figs/ownOps_wave1.png
 saved figure  figs/ownOps_wave2.png
 test-retest reliability
                           q      corr  ICC(A,1)
-0           climate_concern  0.886911  0.886931
-1              gay_marriage  0.857390  0.857401
-2  rights_indep_integration  0.767463  0.767488
+0  rights_indep_integration  0.767463  0.767488
+1           climate_concern  0.886911  0.886931
+2              gay_marriage  0.857390  0.857401
 3           econ_inequality  0.745323  0.745228
-4         regulate_internet  0.722444  0.722482
-5              east_germans  0.744961  0.745004
+4              east_germans  0.744961  0.745004
+5         regulate_internet  0.722444  0.722482
 test-retest reliability voter opinions
 | q                        |   mean corr |   mean ICC |   Max |   Min |
 |:-------------------------|------------:|-----------:|------:|------:|

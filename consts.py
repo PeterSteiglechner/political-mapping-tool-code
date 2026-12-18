@@ -1,19 +1,19 @@
 questions_sc = [
+    "rights_indep_integration",
     "climate_concern",
     "gay_marriage",
-    "rights_indep_integration",
     "econ_inequality",
-    "regulate_internet",
     "east_germans",
+    "regulate_internet",
 ]
-qs = ["cli", "gay", "mig", "equ", "dig", "ddr"]
+qs = ["mig", "cli", "gay", "equ",  "ddr", "dig"]
 qs_keys = [
+    "migrant rights",
     "climate concern",
     "gay marriage",
-    "migrant rights",
     "economic inequality",
-    "digital regulation",
     "recognition East Germans",
+    "digital regulation",
 ]
 
 
@@ -127,7 +127,7 @@ colorsOrig = [
 ]
 
 cmapWave = {1: "#7fc97f", 2: "#beaed4"}
-cmapQuestions = dict(zip(questions_sc, ["#4daf4a", "#984ea3", "#ff7f00", "#e41a1c", "#377eb8", "#d4b106"]))
+cmapQuestions = dict(zip(questions_sc, [ "#ff7f00","#4daf4a", "#984ea3", "#e41a1c",  "#d4b106", "#377eb8"]))
 cmapTreatment = {False: "#386cb0", True: "#f0027f"}
 cmapTreatment[0] = cmapTreatment[False]
 cmapTreatment[1] = cmapTreatment[True]
