@@ -165,7 +165,7 @@ fig.savefig("figs/validity_concurrent_2x2.png", dpi=600)
 print("saved figure: ", "figs/validity_concurrent_2x2.png" )
 #%%
 seed = 1
-n_boot = 100
+n_boot = 2000
 for x, y, data, w in zip(["pixel_dist"]*3 + ["pairwise_dissimilarity"], ["pairwise_dissimilarity"]*2 + ["voter_dislike"]*2, [dw1, dw2pair, dw2like, dw2like], [1,2,2,2]):
     print(f"### validity for correlation {x}--{y} (wave {w} ) ### ") 
     
@@ -176,14 +176,18 @@ for x, y, data, w in zip(["pixel_dist"]*3 + ["pairwise_dissimilarity"], ["pairwi
     # Self-Voter
     if y=="pairwise_dissimilarity" :
         corr = data[[x, y]].corr().iloc[0, 1]
-        boots = np.array([data.loc[data.id.isin(i), [x,y]].corr().iloc[0,1] for i in (rng.choice(data.id, size=len(data.id.unique())) for _ in range(n_boot))])
+        d = data[["id", x, y]].set_index("id")
+        ids = data.id.unique()
+        boots = np.array([d.loc[i].corr().iloc[0,1] for i in (rng.choice(ids, size=len(ids)) for _ in range(n_boot))])
         lo, hi = np.percentile(boots, [2.5, 97.5], axis=0)
         print(fr"- correlation all pairs {x} vs. {y} ={corr:.2f}; 95% CI = [{lo:.2f}, {hi:.2f}]")
         
     if y=="pairwise_dissimilarity" or y =="voter_dislike":
         dat = data.loc[sv, ["id", x, y]]
         corrS = dat[[x,y]].corr().iloc[0, 1]
-        boots = np.array([dat.loc[dat.id.isin(i), [x,y]].corr().iloc[0,1] for i in (rng.choice(dat.id, size=len(dat.id.unique())) for _ in range(n_boot))])
+        d = dat.set_index("id")
+        ids = dat.id.unique()
+        boots = np.array([d.loc[i].corr().iloc[0,1] for i in (rng.choice(ids, size=len(ids)) for _ in range(n_boot))])
         lo, hi = np.percentile(boots, [2.5, 97.5], axis=0)
         print(rf"- correlation SV {x} vs. {y} "+fr"={corrS:.2f}; 95% CI = [{lo:.2f}, {hi:.2f}]")
         dat = data.loc[sv, [x, y]]
@@ -195,7 +199,6 @@ for x, y, data, w in zip(["pixel_dist"]*3 + ["pairwise_dissimilarity"], ["pairwi
         boots = np.array([grp.loc[i].corr().iloc[0,1] for i in (rng.choice(grp.index, size=len(grp.index)) for _ in range(n_boot))])
         lo, hi = np.percentile(boots, [2.5, 97.5], axis=0)
         print(rf"- correlation mean-VV {x} vs. {y} = "+rf"{corrV:.2f} ; 95% CI = [{lo:.2f}, {hi:.2f}]")
-
         
 #%%
 # participant-level (rank) correlations: robust to pseudo-replication, scale use and bounded sliders
